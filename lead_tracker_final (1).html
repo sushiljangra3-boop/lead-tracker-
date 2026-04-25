@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Lead Tracker – Haryana</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f0f2f8;--white:#fff;--surface:#e8eaf2;--border:#dde0ec;--border2:#c5c9de;
+  --text:#0c1228;--muted:#596080;--hint:#8e96b8;
+  --accent:#2563eb;--accent-bg:#eff4ff;--accent-dk:#1d4ed8;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-bd:#86efac;
+  --red:#dc2626;--red-bg:#fef2f2;--red-bd:#fca5a5;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-bd:#fde68a;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-bd:#c4b5fd;
+  --gray:#64748b;--gray-bg:#f1f5f9;--gray-bd:#cbd5e1;
+  --teal:#0d9488;--teal-bg:#f0fdfa;--teal-bd:#99f6e4;
+  --r:10px;--rl:14px;--rx:20px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 16px rgba(0,0,0,.1);
+  --f:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:var(--f);font-size:14px;min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding-bottom:76px}
+
+/* NAV */
+.nav{background:var(--white);border-bottom:1px solid var(--border);padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:var(--sh)}
+.nav-brand{font-size:15px;font-weight:800;letter-spacing:-.5px}
+.nav-sub{font-size:10px;color:var(--muted);font-weight:500;margin-top:1px}
+.nav-r{display:flex;align-items:center;gap:8px}
+.user-sel{font-size:12px;font-weight:600;padding:5px 10px;border-radius:var(--rx);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--f);outline:none;cursor:pointer;max-width:160px}
+.rbadge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--rx);white-space:nowrap}
+.rb-RH{background:var(--purple-bg);color:var(--purple)}
+.rb-AM{background:var(--accent-bg);color:var(--accent)}
+.rb-BM{background:var(--green-bg);color:var(--green)}
+
+/* TABS */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:300}
+.tab{flex:1;padding:9px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:transparent;cursor:pointer;font-family:var(--f)}
+.tab svg{stroke:var(--hint);transition:stroke .15s}
+.tab span{font-size:10px;font-weight:500;color:var(--hint);transition:color .15s}
+.tab.on svg{stroke:var(--accent)}
+.tab.on span{color:var(--accent)}
+
+/* PAGE */
+.page{display:none;padding:1rem}
+.page.on{display:block}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.1rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:.875rem}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:.9rem 1rem;box-shadow:var(--sh)}
+.kpi-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.kpi-val{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi-wide{grid-column:span 2}
+.kpi-shortage-red{border-color:var(--red-bd)}
+.kpi-shortage-green{border-color:var(--green-bd)}
+
+/* ACTION BUTTONS ROW */
+.action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:1rem}
+.action-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.act-btn{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);padding:.75rem .5rem;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-family:var(--f);box-shadow:var(--sh);transition:all .15s}
+.act-btn:active{transform:scale(.97)}
+.act-btn svg{stroke:var(--accent)}
+.act-btn span{font-size:11px;font-weight:600;color:var(--text);text-align:center;line-height:1.3}
+.act-btn.primary{background:var(--accent);border-color:var(--accent-dk)}
+.act-btn.primary svg{stroke:#fff}
+.act-btn.primary span{color:#fff}
+
+/* FUNNEL TABLE */
+.ftbl-wrap{overflow-x:auto;border-radius:var(--rl);border:1px solid var(--border);box-shadow:var(--sh);margin-bottom:.875rem}
+.ftbl{width:100%;border-collapse:collapse;background:var(--white);font-size:12px}
+.ftbl th{background:var(--surface);padding:8px 9px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid var(--border)}
+.ftbl td{padding:9px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
+.ftbl tbody tr:last-child td{border-bottom:none}
+.ftbl tbody tr{cursor:pointer;transition:background .1s}
+.ftbl tbody tr:hover td{background:#f7f8fd}
+.ftbl tbody tr.sel td{background:var(--accent-bg)}
+.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.c-tgt{color:var(--purple)}.c-dis{color:var(--green)}.c-sh-r{color:var(--red);font-weight:800}.c-sh-g{color:var(--green);font-weight:800}.c-log{color:var(--accent)}.c-apr{color:var(--amber)}
+.prog{height:4px;background:var(--surface);border-radius:2px;margin-top:3px;min-width:44px}
+.prog-f{height:100%;border-radius:2px}
+
+/* STATUS PILLS */
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 8px;border-radius:var(--rx);white-space:nowrap}
+.p-Login{background:var(--accent-bg);color:var(--accent)}
+.p-Approval{background:var(--amber-bg);color:var(--amber)}
+.p-Disbursed{background:var(--green-bg);color:var(--green)}
+.p-Rejected{background:var(--red-bg);color:var(--red)}
+.p-Washout{background:var(--gray-bg);color:var(--gray)}
+.p-Active{background:var(--green-bg);color:var(--green)}
+.p-Inactive{background:var(--red-bg);color:var(--red)}
+
+/* CASE CARDS */
+.case-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:.6rem;box-shadow:var(--sh);overflow:hidden}
+.cc-top{padding:.85rem 1rem;display:flex;justify-content:space-between;align-items:flex-start}
+.cc-name{font-size:14px;font-weight:700}
+.cc-reg{font-size:11px;color:var(--muted);font-family:monospace;margin-top:2px}
+.cc-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;padding:.7rem 1rem;border-top:1px solid var(--border);background:#fafbfd}
+.cm-l{font-size:10px;color:var(--hint);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.cm-v{font-size:12px;font-weight:600;color:var(--text);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-amt{color:var(--amber)}
+.hist-wrap{padding:.65rem 1rem;border-top:1px solid var(--border)}
+.hist-ttl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.hist-item{display:flex;gap:7px;align-items:flex-start;margin-bottom:4px}
+.hist-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.hist-txt{font-size:11px;color:var(--muted);line-height:1.4}
+.hist-txt strong{color:var(--text);font-weight:600}
+.act-bar{padding:.65rem 1rem;border-top:1px solid var(--border);background:var(--surface);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.act-pill{font-size:11px;font-weight:600;padding:5px 11px;border-radius:var(--rx);border:none;cursor:pointer;font-family:var(--f)}
+.ap-Approval{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.ap-Disbursed{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.ap-Rejected{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.ap-Washout{background:var(--gray-bg);color:var(--gray);border:1px solid var(--gray-bd)}
+
+/* FORM */
+.field{margin-bottom:10px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:9px 11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text);font-family:var(--f);outline:none;transition:border .15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--white)}
+.field input[readonly]{color:var(--muted);cursor:default}
+.field input::placeholder,.field textarea::placeholder{color:var(--hint)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.full{grid-column:span 2}
+.btn{width:100%;padding:12px;border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;font-family:var(--f);transition:opacity .15s}
+.btn-blue{background:var(--accent);color:#fff}
+.btn-blue:active{opacity:.85}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{padding:6px 14px;font-size:12px;font-weight:600;border-radius:var(--rx);border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;font-family:var(--f);white-space:nowrap}
+.btn-sm-blue{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.btn-sm-red{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+
+/* DEALER SEARCH */
+.dl-wrap{position:relative}
+.dl-inp{width:100%;padding:9px 11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);font-size:14px;color:var(--text);font-family:var(--f);outline:none}
+.dl-inp:focus{border-color:var(--accent);background:var(--white)}
+.dl-inp::placeholder{color:var(--hint)}
+.dl-drop{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh2);max-height:200px;overflow-y:auto;z-index:400;display:none}
+.dl-drop.open{display:block}
+.dl-opt{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.dl-opt:last-child{border-bottom:none}
+.dl-opt:hover{background:var(--accent-bg)}
+.dl-opt-n{font-size:13px;font-weight:500}
+.dl-opt-id{font-size:10px;color:var(--muted);font-family:monospace;margin-top:1px}
+.dl-chip{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--green);display:none;justify-content:space-between;align-items:center;margin-top:5px}
+.dl-x{cursor:pointer;color:var(--muted);padding:0 2px}
+
+/* TOAST */
+.toast{border-radius:var(--r);padding:.7rem 1rem;font-size:13px;margin-top:.75rem;display:none;font-weight:500}
+.t-ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.t-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+
+/* MISC */
+.sh{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:1rem 0 .6rem;display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--rx);background:var(--accent-bg);color:var(--accent)}
+.divider{height:1px;background:var(--border);margin:.75rem 0}
+.empty{text-align:center;color:var(--hint);font-size:14px;padding:2.5rem 0}
+.back-btn{display:none;align-items:center;gap:6px;margin-bottom:.875rem;cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;background:none;border:none;font-family:var(--f);padding:0}
+.back-btn svg{stroke:var(--accent)}
+.month-row{display:flex;gap:8px;margin-bottom:.875rem;align-items:center}
+.month-inp{flex:1;padding:8px 10px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);font-family:var(--f);outline:none;box-shadow:var(--sh)}
+.exp-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);font-size:12px;font-weight:600;padding:7px 13px;border-radius:8px;cursor:pointer;font-family:var(--f);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.exp-btn:hover{border-color:var(--green);color:var(--green)}
+.f-row{display:flex;gap:7px;margin-bottom:.875rem}
+.f-sel{flex:1;padding:8px 10px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);font-family:var(--f);outline:none;-webkit-appearance:none;box-shadow:var(--sh)}
+.sec-title{font-size:14px;font-weight:800;margin-bottom:.75rem;letter-spacing:-.3px}
+.info-box{background:var(--surface);border-radius:var(--r);padding:.75rem 1rem;font-size:13px;color:var(--muted);margin-bottom:.875rem;line-height:1.6}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.user-row:last-child{border-bottom:none}
+.user-name{font-size:13px;font-weight:700}
+.user-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.tgt-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.tgt-row:last-child{border-bottom:none}
+.tgt-name{font-size:13px;font-weight:700}
+.tgt-sub{font-size:11px;color:var(--muted)}
+.tgt-inp{width:90px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--f);background:var(--surface);color:var(--text);text-align:right;outline:none}
+.tgt-inp:focus{border-color:var(--accent);background:var(--white)}
+.tgt-lbl{font-size:9px;color:var(--hint);text-align:right;margin-top:2px;font-weight:700;text-transform:uppercase}
+.audit-item{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.audit-item:last-child{border-bottom:none}
+.audit-action{font-weight:700;color:var(--text)}
+.audit-meta{color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- NAV -->
+<div class="nav">
+  <div><div class="nav-brand">Lead Tracker · HR</div><div class="nav-sub">4W Loans · Haryana</div></div>
+  <div class="nav-r">
+    <span id="rbadge" class="rbadge" style="display:none"></span>
+    <select class="user-sel" id="usel" onchange="onUserSwitch()"><option value="">— Select name —</option></select>
+  </div>
+</div>
+
+<!-- PAGE: HOME -->
+<div class="page on" id="pg-home">
+  <div style="height:.875rem"></div>
+  <div id="home-prompt" class="card" style="text-align:center;color:var(--muted);padding:2rem">Select your name above to view your dashboard.</div>
+  <div id="home-body" style="display:none"></div>
+</div>
+
+<!-- PAGE: ADD LEAD -->
+<div class="page" id="pg-add">
+  <div style="height:.875rem"></div>
+  <div id="add-prompt" class="card" style="text-align:center;color:var(--muted);padding:2rem">Select your name to add leads.</div>
+  <div id="add-form" class="card" style="display:none">
+    <div class="f2">
+      <!-- BM -->
+      <div class="field full">
+        <label>BM Name</label>
+        <select id="sl-bm" onchange="onBmSel()"><option value="">— Select BM —</option></select>
+      </div>
+      <div class="field full">
+        <label>AM (Auto)</label>
+        <input type="text" id="inp-am" readonly/>
+      </div>
+      <!-- Customer -->
+      <div class="field full">
+        <label>Customer Name</label>
+        <input type="text" id="inp-cust" placeholder="e.g. Rajesh Kumar"/>
+      </div>
+      <div class="field full">
+        <label>Mobile Number</label>
+        <input type="tel" id="inp-mobile" placeholder="98765 43210" maxlength="10"/>
+      </div>
+      <!-- Loan Amount -->
+      <div class="field full">
+        <label>Loan Amount (₹)</label>
+        <input type="number" id="inp-amt" placeholder="e.g. 500000" step="1000"/>
+      </div>
+      <!-- Bank -->
+      <div class="field full">
+        <label>Bank Name</label>
+        <select id="sl-bank" onchange="onBankSel()"><option value="">— Select bank —</option></select>
+      </div>
+      <div class="field full" id="bank-other-wrap" style="display:none">
+        <label>Enter Bank Name</label>
+        <input type="text" id="inp-bank-other" placeholder="Bank name…"/>
+      </div>
+      <!-- Dealer -->
+      <div class="field full">
+        <label>Dealer / Channel</label>
+        <div class="dl-wrap">
+          <input type="text" class="dl-inp" id="dl-search" placeholder="Search dealer name…" oninput="filterDealers()" onfocus="openDrop()" autocomplete="off"/>
+          <div class="dl-drop" id="dl-drop"></div>
+          <div class="dl-chip" id="dl-chip"><span id="dl-chip-txt"></span><span class="dl-x" onclick="clearDealer()">✕</span></div>
+        </div>
+        <input type="hidden" id="inp-did"/><input type="hidden" id="inp-dname"/>
+      </div>
+      <!-- Login Date -->
+      <div class="field full">
+        <label>Login Date</label>
+        <input type="date" id="inp-login-date"/>
+      </div>
+      <!-- Product Type -->
+      <div class="field full">
+        <label>Product Type</label>
+        <select id="sl-product">
+          <option value="">— Select —</option>
+          <option value="Fresh">Fresh</option>
+          <option value="BT">BT (Balance Transfer)</option>
+          <option value="Top-up">Top-up</option>
+        </select>
+      </div>
+      <!-- Remarks -->
+      <div class="field full">
+        <label>Remarks</label>
+        <textarea id="inp-remarks" placeholder="Optional notes…" rows="2" style="resize:none"></textarea>
+      </div>
+    </div>
+    <button class="btn btn-blue" onclick="submitLead()">Save Lead</button>
+    <div class="toast t-ok" id="t-add">Lead saved! Added to Login In-Hand.</div>
+    <div class="toast t-err" id="t-err"></div>
+  </div>
+</div>
+
+<!-- DEALER ADD POPUP -->
+<div id="dealer-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;justify-content:center">
+  <div style="background:var(--white);border-radius:var(--rl) var(--rl) 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;box-shadow:var(--sh2)">
+    <div style="font-size:16px;font-weight:800;margin-bottom:1rem">Add New Dealer / Channel</div>
+    <div class="f2">
+      <div class="field full"><label>Dealer Name *</label><input type="text" id="nd-name" placeholder="e.g. Sharma Motors"/></div>
+      <div class="field full"><label>Contact Person</label><input type="text" id="nd-contact" placeholder="Contact name"/></div>
+      <div class="field"><label>Mobile *</label><input type="tel" id="nd-mobile" placeholder="98765 43210" maxlength="10"/></div>
+      <div class="field"><label>Location</label><input type="text" id="nd-loc" placeholder="City"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:.5rem">
+      <button class="btn btn-blue" style="flex:1" onclick="saveNewDealer()">Save Dealer</button>
+      <button class="btn" style="flex:1;border:1px solid var(--border2);background:transparent;color:var(--muted)" onclick="closeDealerPopup()">Cancel</button>
+    </div>
+    <div class="toast t-err" id="t-nd-err" style="margin-top:.5rem"></div>
+  </div>
+</div>
+
+<!-- PAGE: DASHBOARD -->
+<div class="page" id="pg-dash">
+  <div style="height:.875rem"></div>
+  <div id="dash-no" class="card" style="text-align:center;color:var(--muted);padding:2rem;display:none">Login as RH or AM to view full dashboard.</div>
+  <div id="dash-body">
+    <div class="month-row">
+      <input type="month" class="month-inp" id="dash-month" onchange="renderDash()"/>
+      <button class="exp-btn" onclick="exportDash()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 10v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Export
+      </button>
+    </div>
+    <button class="back-btn" id="dash-back" onclick="dashBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <span id="dash-back-lbl">Back</span>
+    </button>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<!-- PAGE: RH TOOLS -->
+<div class="page" id="pg-rh">
+  <div style="height:.875rem"></div>
+  <div id="rh-no" class="card" style="text-align:center;color:var(--muted);padding:2rem;display:none">Only RH (Sushil Jangra) can access this panel.</div>
+  <div id="rh-body" style="display:none">
+    <!-- 3 tool buttons -->
+    <div class="action-row" id="rh-tools-btns" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="act-btn" onclick="showRhTool('targets')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Set Targets</span>
+      </div>
+      <div class="act-btn" onclick="showRhTool('bms')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Manage BMs</span>
+      </div>
+      <div class="act-btn" onclick="showRhTool('masters')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        <span>Master Lists</span>
+      </div>
+      <div class="act-btn" onclick="showRhTool('audit')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Audit Log</span>
+      </div>
+    </div>
+    <div id="rh-tool-content"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" id="t0" onclick="showPage('home',0)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="tab" id="t1" onclick="showPage('add',1)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Add Lead</span>
+  </button>
+  <button class="tab" id="t2" onclick="showPage('dash',2)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="tab" id="t3" onclick="showPage('rh',3)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span>RH Panel</span>
+  </button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// MASTER DATA
+// ═══════════════════════════════════════════════════════════════════
+const DEFAULT_BANKS=['HDFC Bank','ICICI Bank','SBI','Axis Bank','Kotak Mahindra Bank','Bajaj Finserv','IDFC First Bank','Mahindra Finance','HDB Financial Services','Poonawalla Fincorp','Kogta Financier','Piramal','AUF','IndusInd Bank','Tata Capital','Cholamandalam Investment & Finance','ITI Finance Ltd','Yes Bank','Equitas Small Finance Bank'];
+
+const BM_DEALER_MAP = {
+  'Anil': [
+    {id:'DCID0040521',name:'Bhawna'},
+    {id:'DCID0043886',name:'DHARAMPAL SINGH BHIWANI'},
+    {id:'DCID0053558',name:'DAV MALIK MOTORS AND PROP.'},
+    {id:'DCID0013868',name:'JITENDER KUMAR'},
+  ],
+  'Anil Kumar': [
+    {id:'DCID0002563',name:'MAYA DEVI'},{id:'DCID0004396',name:'RENU MALIK'},{id:'DCID0009080',name:'JSR Financial Services'},{id:'DCID0004068',name:'N.K.Auto Motors'},{id:'DCID0008784',name:'HARPREET SINGH'},{id:'DCID0009340',name:'SANDEEP BARWALA'},{id:'DCID0024331',name:'A V FINANCIAL SERVICES'},{id:'DCID0002552',name:'Rajesh Kumar'},{id:'DCID0018780',name:'Sharmaji Finance Service'},{id:'DCID0012146',name:'LAXMI FINANCIAL COMPANY'},{id:'DCID0030244',name:'MONEY MARKET ASSOCIATES'},{id:'DCID0032979',name:'Rahul Pruthi'},{id:'DCID0036319',name:'SHIV SHAKTI FINANCIAL SERVICES'},{id:'DCID0037088',name:'KANTA DEVI'},{id:'DCID0018580',name:'Jiya Motors'},{id:'DCID0028765',name:'Somveer Singh'},{id:'DCID0041352',name:'vinod kumar jui'},{id:'DCID0014021',name:'SHREE LOAN BAZAR SIWANI'},{id:'DCID0042224',name:'Rajesh Jyani'},{id:'DCID0045306',name:'BHAVYA LOAN SERVICE'},{id:'DCID0045303',name:'NIRMAL ASSOCIATES'},{id:'DCID0046315',name:'kavita'},{id:'DCID0045210',name:'abhishek'},{id:'DCID0039883',name:'SUSHMA'},{id:'DCID0045808',name:'ravi sachdeva'},{id:'DCID0045111',name:'MUDRA VRIKSH'},{id:'DCID0045286',name:'SUNIL KUMAR'},{id:'DCID0051469',name:'Sachin Kumar'},{id:'DCID0030654',name:'JB FINANCIAL SERVICES'},{id:'DCID0014021',name:'SHREE LOAN BAZAR'},
+  ],
+  'Anuj': [
+    {id:'DCID0016318',name:'Vinshul Verma'},{id:'DCID0004330',name:'Dhruv Financial Services'},{id:'DCID0015177',name:'Anshu Singh'},{id:'DCID0007836',name:'ETIN BHATIA'},{id:'DCID0019101',name:'DIMPLE'},{id:'DCID0019134',name:'RAJESH KUMAR'},{id:'DCID0021704',name:'Hari Nath Bhatia'},{id:'DCID0029269',name:'Baljinder Singh'},{id:'DCID0008371',name:'True Choice Used Car'},{id:'DCID0037890',name:'Deepti Sahni'},{id:'DCID0041175',name:'Ambala car bazaar'},{id:'DCID0002126',name:'MANVINDER SINGH'},{id:'DCID0041151',name:'Bajwa car sale point'},{id:'DCID0039174',name:'Car zone'},{id:'DCID0011141',name:'A ONE CAR POINT'},{id:'DCID0039257',name:'City car bazar'},{id:'DCID0043299',name:'Akarshi'},{id:'DCID0027682',name:'Versha'},{id:'DCID0039521',name:'Loan plus'},{id:'DCID0026513',name:'Rupak'},{id:'DCID0037791',name:'ANUREET'},{id:'DCID0048096',name:'KAMAL KANT'},{id:'DCID0050581',name:'AMAN DEEP'},{id:'DCID0042702',name:'Dilpreet Singh'},{id:'DCID0052508',name:'HARINDER SINGH'},{id:'DCID0052618',name:'Pardeep Kumar'},{id:'DCID0048245',name:'ANJU'},{id:'DCID0045577',name:'Sanjay'},
+  ],
+  'Bharat Chawla': [
+    {id:'DCID0010971',name:'Abhijeet Shahpuri'},{id:'DCID0011482',name:'KUBER FINANCIAL SERVICES'},{id:'DCID0019047',name:'RISHI PAL THAKUR'},{id:'DCID0033901',name:'Yashpal Sablok'},{id:'DCID0042840',name:'Dishant virmani'},{id:'DCID0042763',name:'Saranjeet singh'},{id:'DCID0044675',name:'Sultan singh'},{id:'DCID0044400',name:'RAMAN CAR BAZAR'},{id:'DCID0014261',name:'SACHIN SINGH'},{id:'DCID0008190',name:'G7 ENTERPRISE'},{id:'DCID0015334',name:'sandeep bajaj'},{id:'DCID0044371',name:'Bhavya Pahuja'},{id:'DCID0053038',name:'NARANG BUILDERS'},{id:'DCID0052115',name:'Sher Singh'},{id:'DCID0040718',name:'RAM RISHI'},
+  ],
+  'Hanish': [
+    {id:'DCID0012938',name:'Fast And Furious Car'},{id:'DCID0016628',name:'Ganpati Travel And Associates'},{id:'DCID0015843',name:'Ganpati Associates'},{id:'DCID0018064',name:'HARPREET SINGH'},{id:'DCID0012766',name:'Skd Financial Services'},{id:'DCID0004012',name:'Sonu Car Bazar'},{id:'DCID0001734',name:'Strong Vision Services'},{id:'DCID0017873',name:'Guru Cars'},{id:'DCID0012616',name:'Akhit Rana'},{id:'DCID0014271',name:'Nitish Kumar'},{id:'DCID0002858',name:'BALRAJA ASSOCIATE'},{id:'DCID0003319',name:'TCM Motors'},{id:'DCID0011112',name:'Global Solution'},{id:'DCID0003658',name:'Luxmi Cars'},{id:'DCID0012718',name:'BALAJI FINANCIAL SOLUTION'},{id:'DCID0017646',name:'Jagroop Singh'},{id:'DCID0020246',name:'RUPESH KUMAR'},{id:'DCID0027745',name:'Dayal Associates'},{id:'DCID0021264',name:'Rahul'},{id:'DCID0029099',name:'Shri Shyam Fincorp'},{id:'DCID0016268',name:'Chirag Associates'},{id:'DCID0029110',name:'R K FINANCIAL SERVICES'},{id:'DCID0002113',name:'Elite Motors'},{id:'DCID0029601',name:'M K COMMUNICATION'},{id:'DCID0031145',name:'Tarun'},{id:'DCID0028247',name:'Vikas Rana'},{id:'DCID0032274',name:'SHREE JEE ASSOCIATES'},{id:'DCID0036515',name:'KRIDHA WEALTH SERVICES'},{id:'DCID0028651',name:'Govind'},{id:'DCID0036768',name:'SOURABH GANDHI'},{id:'DCID0036995',name:'MEHAR CAR BAZAR'},{id:'DCID0015869',name:'DEHAR LOGISTICS AND FINANCIAL SOLUTIONS'},{id:'DCID0030944',name:'Rinku'},{id:'DCID0040726',name:'Jai Shree Shyam Associates'},{id:'DCID0018289',name:'Pulak enterprises'},{id:'DCID0016577',name:'Vaani enterprises panipat'},{id:'DCID0042447',name:'CHETAN CARS'},{id:'DCID0009876',name:'Sonakshi enterprises'},{id:'DCID0036670',name:'Real Associates'},{id:'DCID0012003',name:'Waheguru Enterprises'},{id:'DCID0044228',name:'V K WEALTH SERVICES PRIVATE LIMITED'},{id:'DCID0030175',name:'AMIT SEHGAL PNP'},{id:'DCID0044862',name:'D SHOPEE'},{id:'DCID0047571',name:'A R Financial Associates'},{id:'DCID0033672',name:'Sumit kumar'},{id:'DCID0013858',name:'Sunita'},{id:'DCID0056348',name:'MONIKA'},
+  ],
+  'Ishant': [
+    {id:'DCID0004911',name:'Radha Vallabh Enterprises'},{id:'DCID0000652',name:'AMP FINCORP'},{id:'DCID0022632',name:'Dev Enterprises'},{id:'DCID0024747',name:'DUTTA ASSOCIATE'},{id:'DCID0009806',name:'Gakhar ASSOCIATE'},{id:'DCID0027419',name:'AUTO HUB'},{id:'DCID0029211',name:'SHRI BALAJI ASSOCIATES'},{id:'DCID0029694',name:'SHIV GANESHA'},{id:'DCID0031954',name:'Jyoti Tyagi'},{id:'DCID0034458',name:'Jagdamba Motors'},{id:'DCID0035730',name:'Mahadev Motors'},{id:'DCID0034552',name:'Shiv Ganga Sale Purchase'},{id:'DCID0042461',name:'Royal Associates'},{id:'DCID0043708',name:'Rudra Finance'},{id:'DCID0029163',name:'FinBud Financial Services Private Limited'},{id:'DCID0045613',name:'AMIT MADAAN'},{id:'DCID0047128',name:'HASIJA CAR BAZAR'},{id:'DCID0031891',name:'Isanction Financial Services Private Limited'},{id:'DCID0044277',name:'WEALTHSHOP'},{id:'DCID0045407',name:'JAI SHRI SHYAM MOTORS AND FINANCE'},{id:'DCID0047549',name:'ASHISH'},{id:'DCID0011485',name:'Satya Motors'},{id:'DCID0051608',name:'PRITI ENTERPRISES'},{id:'DCID0050061',name:'HARE RAMA ASSOCIATES'},{id:'DCID0051894',name:'DIMPLE'},{id:'DCID0055730',name:'L R FINANCIAL SERVICES'},{id:'DCID0056937',name:'S.R ENTERPRISES'},
+  ],
+  'Lalchand': [
+    {id:'DCID0002358',name:'VIKRAM'},{id:'DCID0002666',name:'Manju Rani'},{id:'DCID0010699',name:'Pallavi Gill'},{id:'DCID0008204',name:'LAKSSHYA CORPORATION'},{id:'DCID0010870',name:'AMIT KAUSHIK'},{id:'DCID0002119',name:'Khalsa Amritsari Naan'},{id:'DCID0019460',name:'GURVINDER SINGH'},{id:'DCID0019809',name:'AMIT BHALLA'},{id:'DCID0010972',name:'Dhingra Associates'},{id:'DCID0019158',name:'SURENDER SINGH'},{id:'DCID0020912',name:'SHASHI DEVI'},{id:'DCID0020755',name:'Roji Rani'},{id:'DCID0022851',name:'Arwinder Singh'},{id:'DCID0023404',name:'ROHIT MAHAL'},{id:'DCID0024772',name:'Ram Mehar'},{id:'DCID0007315',name:'ROYAL FINANCIAL SERVICES'},{id:'DCID0017222',name:'Niral Financial Services'},{id:'DCID0029169',name:'Keshav Kaushik'},{id:'DCID0011676',name:'UMA RANI'},{id:'DCID0021420',name:'MANINDER KAUR'},{id:'DCID0034263',name:'ANIL KUMAR'},{id:'DCID0040064',name:'PUNIT KUMAR'},{id:'DCID0039567',name:'EASY SERVICES'},{id:'DCID0042000',name:'Aarti verma'},{id:'DCID0040840',name:'Gurpreet singh'},{id:'DCID0007257',name:'SANDEEP SAHNI'},{id:'DCID0004699',name:'RAM KUMAR'},{id:'DCID0042004',name:'Vansh Kumar'},{id:'DCID0007011',name:'Vinayak Finserv'},{id:'DCID0019280',name:'Jatinder Kumar Bamba'},{id:'DCID0007819',name:'Dinesh Kumar'},{id:'DCID0044257',name:'Ajay'},{id:'DCID0019121',name:'KAMALDEEP SINGH'},{id:'DCID0014775',name:'Sarabjeet Kaur'},{id:'DCID0044323',name:'Neha kaushik'},{id:'DCID0014713',name:'Fortune Autos'},{id:'DCID0042583',name:'Vishal gab'},{id:'DCID0046962',name:'SIMRAN'},{id:'DCID0051823',name:'SUNIL KUMAR'},{id:'DCID0042563',name:'Anju Kakkar'},{id:'DCID0021185',name:'PARVEEN BHATTI'},{id:'DCID0059224',name:'S2 CAPITAL SERVICES'},{id:'DCID0026003',name:'ANJALI GUPTA'},{id:'DCID0059188',name:'GURUNANAK FINANCIAL SERVICES'},
+  ],
+  'Manoj': [
+    {id:'DCID0050964',name:'GOYAL ENTERPRISES'},{id:'DCID0047167',name:'PANDIT JI CAR WALE'},{id:'DCID0014444',name:'Baghrajan Motors'},{id:'DCID0050758',name:'YOGENDRA KUMAR'},{id:'DCID0051778',name:'ROADBOATS'},{id:'DCID0019168',name:'Vinod C Nandurkar'},{id:'DCID0003789',name:'Autobots'},{id:'DCID0015896',name:'Akshita Enterprises'},
+  ],
+  'Mohit': [
+    {id:'DCID0031443',name:'Ashish Chauhan'},{id:'DCID0008231',name:'Shree Krishna Finance Adviser'},
+  ],
+  'Neeraj Sharma': [
+    {id:'DCID0023965',name:'Manoj Kumar'},{id:'DCID0029521',name:'Manish Tanwar'},{id:'DCID0030804',name:'RK GLOBAL SERVICES'},{id:'DCID0030436',name:'Shree Shyam Finance'},{id:'DCID0032790',name:'Rashi Finance Services'},{id:'DCID0040670',name:'SARTAZ KHAN'},{id:'DCID0038616',name:'RAPIDLEND TECHNOLOGIES PRIVATE LIMITED'},{id:'DCID0038681',name:'MAX CAPITAL INDIA'},
+  ],
+  'Pawan Kumar': [
+    {id:'DCID0009460',name:'Fastloanz'},{id:'DCID0011126',name:'B B ENTERPRISES'},{id:'DCID0010399',name:'Durga Enterprise'},{id:'DCID0013641',name:'Car Choice'},{id:'DCID0003383',name:'Ravi Sehgal'},{id:'DCID0011043',name:'SANDEEP DAHIYA'},{id:'DCID0015655',name:'Madhav Associate'},{id:'DCID0002505',name:'Shiv Finance'},{id:'DCID0013049',name:'MANJU'},{id:'DCID0016571',name:'ANITA'},{id:'DCID0003996',name:'TYCON MOTORS'},{id:'DCID0002455',name:'TIRUPATI ENTERPRISES'},{id:'DCID0006831',name:'KUBER MARKETING'},{id:'DCID0006764',name:'SHANI DEV MOTORS'},{id:'DCID0016231',name:'MANISH KUMAR'},{id:'DCID0002281',name:'J S I ENTERPRSES'},{id:'DCID0007326',name:'Imperia Financial Services'},{id:'DCID0018268',name:'sharma financial services'},{id:'DCID0007527',name:'Shree Hari Motors'},{id:'DCID0019370',name:'AMIT KUMAR'},{id:'DCID0019803',name:'LAXMI AUTOMOBILES'},{id:'DCID0021683',name:'NEHA NAGPAL'},{id:'DCID0021228',name:'SUDESH'},{id:'DCID0016185',name:'GOHANA CAR BAZAR'},{id:'DCID0028099',name:'JMD Finance Services'},{id:'DCID0010766',name:'Sunrise Financial Services'},{id:'DCID0028062',name:'RAJ EMINENT CARS LOAN'},{id:'DCID0026186',name:'VIKASH MALIK'},{id:'DCID0034071',name:'Shorya Motors'},{id:'DCID0036673',name:'SHAKTI ENTERPRISE'},{id:'DCID0038215',name:'SHRI HARI MOTORS'},{id:'DCID0041357',name:'CITY MOTORS'},{id:'DCID0007097',name:'Kamal dua'},{id:'DCID0011328',name:'Fins omniz india pvt ltd'},{id:'DCID0043868',name:'SHRI SHYAM ENTERPRISES'},{id:'DCID0045654',name:'SANDEEP KUMAR'},{id:'DCID0003987',name:'BABA CAR BAZAR'},
+  ],
+  'Rahul Bisnoi': [
+    {id:'DCID0018857',name:'LALITA'},{id:'DCID0019019',name:'Jyoti'},{id:'DCID0027003',name:'NARESH KUMAR'},{id:'DCID0039692',name:'A STAR ASSOCIATES'},{id:'DCID0039803',name:'BALKAR SINGH MAHINDRA'},{id:'DCID0007154',name:'AVON ASSOCIATES'},{id:'DCID0042580',name:'Sanjay Saini'},{id:'DCID0043024',name:'GLOBAL FINSERV'},{id:'DCID0043115',name:'Bharat Financial Service'},{id:'DCID0044783',name:'SEERAT FINANCIAL SOLUTIONS'},{id:'DCID0044826',name:'POONAM RANI'},{id:'DCID0044819',name:'R.K FINANCE'},{id:'DCID0045598',name:'SHIV FINANCIAL GROUP'},{id:'DCID0003262',name:'RAVI KUMAR'},{id:'DCID0045250',name:'RJ FINANCE'},{id:'DCID0050032',name:'VKP FINSERV'},{id:'DCID0048016',name:'BROTHERS FINANCE SERVICES'},{id:'DCID0050256',name:'PRATEEK SAHARAN'},{id:'DCID0047574',name:'SIKANDER'},{id:'DCID0050929',name:'SHRE RADHE FINANCIAL SERVICE'},{id:'DCID0043895',name:'RAJIV KUMAR'},{id:'DCID0052787',name:'NEW SIRSA FINANCE AND INSURANCE'},{id:'DCID0052630',name:'A ONE LOAN SERVICES'},{id:'DCID0056882',name:'KULDEEP SINGH'},{id:'DCID0048301',name:'Taurus Financial Srvices'},{id:'DCID0043115',name:'Bharat Financial Services'},{id:'DCID0048737',name:'PRIDE FINCORP'},
+  ],
+  'Sanjeev Kumar': [
+    {id:'DCID0016665',name:'LOVE KUSH ENTERPRISES'},{id:'DCID0018269',name:'NARESH BALA'},{id:'DCID0001572',name:'DEEPAK DHAMIJA'},{id:'DCID0012891',name:'Purvi Finance'},{id:'DCID0011494',name:'CAR LOAN'},{id:'DCID0012924',name:'NIGDHU CAR BAZZAR'},{id:'DCID0015674',name:'R S FINANCIAL SERVICES'},{id:'DCID0011184',name:'Krishan Cars'},{id:'DCID0014472',name:'Kajal'},{id:'DCID0010659',name:'Manraj Financial Solution'},{id:'DCID0001920',name:'AAFL_Ajay Sahu'},{id:'DCID0018419',name:'NIRMALA'},{id:'DCID0002040',name:'Satyam Associate'},{id:'DCID0019679',name:'RANA LOAN EXPRESS'},{id:'DCID0001701',name:'ANTIL ASSOCIATES'},{id:'DCID0025895',name:'SAI FINANCIAL'},{id:'DCID0014664',name:'NARANG ASSOCIATES KNL'},{id:'DCID0025994',name:'PRIDE FINANCIAL SERVICES'},{id:'DCID0036623',name:'HAVYA YADAV'},{id:'DCID0036476',name:'Lakhdatar Associates'},{id:'DCID0041631',name:'STAR FINANCIAL ASSOCIATES'},{id:'DCID0042622',name:'Tejasvi enterprises'},{id:'DCID0002225',name:'KING LUXURY WHEELS'},{id:'DCID0013576',name:'bestway financial services'},{id:'DCID0048067',name:'JMD FINANCIAL'},
+  ],
+  'Suraj Mishra': [
+    {id:'DCID0003514',name:'City Cars'},{id:'DCID0003134',name:'Ujjwal Motors'},{id:'DCID0014454',name:'Sharma Financial Services'},{id:'DCID0003765',name:'Carz Gallery'},{id:'DCID0018677',name:'Kanchan Pandey'},{id:'DCID0047802',name:'7 STAR HOME LOAN AND ASSOCIATES'},{id:'DCID0044731',name:'KALKA JI MOTORS'},{id:'DCID0020499',name:'Rohit Financial Services'},{id:'DCID0003565',name:'Sai Motors'},{id:'DCID0003894',name:'GM Motors'},{id:'DCID0043626',name:'SR MONEY LOANS'},{id:'DCID0037965',name:'QUICK LOANS'},{id:'DCID0017816',name:'VIPUL MOTORS PVT LTD'},{id:'DCID0023703',name:'Singh Associates'},{id:'DCID0044935',name:'DHAP Associates'},{id:'DCID0017499',name:'Creditline'},{id:'DCID0009666',name:'SA FINANCIAL'},{id:'DCID0011565',name:'SHIVAM ASSOCIATES'},{id:'DCID0021622',name:'Sr Money'},{id:'DCID0002875',name:'Rajput Motors'},{id:'DCID0057562',name:'Jai Balaji Financial Services'},{id:'DCID0056795',name:'TSC FINSERV PRIVATE LIMITED'},{id:'DCID0056222',name:'Shri Banke Bihari Finance Sarvice'},{id:'DCID0002172',name:'S R Enterprises'},{id:'DCID0003881',name:'J K Motors'},
+  ],
+};
+
+function getMasterBanks(){
+  try{
+    const b=JSON.parse(localStorage.getItem('master_banks')||'null');
+    if(b) return b;
+  }catch{}
+  const defaults=DEFAULT_BANKS.map((name,i)=>({id:'BK'+String(i+1).padStart(3,'0'),name,addedBy:'System',addedDate:'2024-01-01',status:'Active'}));
+  saveMasterBanks(defaults);
+  return defaults;
+}
+function saveMasterBanks(b){localStorage.setItem('master_banks',JSON.stringify(b))}
+function activeBankNames(){return getMasterBanks().filter(b=>b.status==='Active').map(b=>b.name).sort()}
+
+function getMasterDealers(){
+  try{
+    const d=JSON.parse(localStorage.getItem('master_dealers')||'null');
+    if(d) return d;
+  }catch{}
+  // seed from DEALERS array
+  const defaults=DEALERS.map(d=>({id:d.id,name:d.name,contactPerson:'',mobile:'',location:'',addedBy:'System',addedDate:'2024-01-01',status:'Active'}));
+  saveMasterDealers(defaults);
+  return defaults;
+}
+function saveMasterDealers(d){localStorage.setItem('master_dealers',JSON.stringify(d))}
+function activeDealers(){return getMasterDealers().filter(d=>d.status==='Active')}
+const DEALERS=[
+  {id:"DCID0002563",name:"MAYA DEVI"},{id:"DCID0002358",name:"VIKRAM"},{id:"DCID0012938",name:"Fast And Furious Car"},{id:"DCID0009460",name:"Fastloanz"},{id:"DCID0011126",name:"B B ENTERPRISES"},{id:"DCID0010399",name:"Durga Enterprise"},{id:"DCID0013641",name:"Car Choice"},{id:"DCID0004396",name:"RENU MALIK"},{id:"DCID0003383",name:"Ravi Sehgal"},{id:"DCID0016665",name:"LOVE KUSH ENTERPRISES"},{id:"DCID0011043",name:"SANDEEP DAHIYA"},{id:"DCID0016628",name:"Ganpati Travel And Associates"},{id:"DCID0015655",name:"Madhav Associate"},{id:"DCID0018269",name:"NARESH BALA"},{id:"DCID0002666",name:"Manju Rani"},{id:"DCID0009080",name:"JSR Financial Services"},{id:"DCID0002505",name:"Shiv Finance"},{id:"DCID0004911",name:"Radha Vallabh Enterprises"},{id:"DCID0013049",name:"MANJU"},{id:"DCID0001572",name:"DEEPAK DHAMIJA"},{id:"DCID0004068",name:"N.K.Auto Motors"},{id:"DCID0015843",name:"Ganpati Associates"},{id:"DCID0010699",name:"Pallavi Gill"},{id:"DCID0018064",name:"HARPREET SINGH"},{id:"DCID0010971",name:"Abhijeet Shahpuri"},{id:"DCID0016318",name:"Vinshul Verma"},{id:"DCID0012766",name:"Skd Financial Services"},{id:"DCID0011482",name:"KUBER FINANCIAL SERVICES"},{id:"DCID0004012",name:"Sonu Car Bazar"},{id:"DCID0001734",name:"Strong Vision Services"},{id:"DCID0012891",name:"Purvi Finance"},{id:"DCID0016571",name:"ANITA"},{id:"DCID0017873",name:"Guru Cars"},{id:"DCID0011494",name:"CAR LOAN"},{id:"DCID0003996",name:"TYCON MOTORS"},{id:"DCID0008204",name:"LAKSSHYA CORPORATION"},{id:"DCID0012924",name:"NIGDHU CAR BAZZAR"},{id:"DCID0015674",name:"R S FINANCIAL SERVICES"},{id:"DCID0002455",name:"TIRUPATI ENTERPRISES"},{id:"DCID0006831",name:"KUBER MARKETING"},{id:"DCID0012616",name:"Akhit Rana"},{id:"DCID0004330",name:"Dhruv Financial Services"},{id:"DCID0014271",name:"Nitish Kumar"},{id:"DCID0011184",name:"Krishan Cars"},{id:"DCID0010870",name:"AMIT KAUSHIK"},{id:"DCID0002119",name:"Khalsa Amritsari Naan"},{id:"DCID0008784",name:"HARPREET SINGH"},{id:"DCID0015177",name:"Anshu Singh"},{id:"DCID0014472",name:"Kajal"},{id:"DCID0007836",name:"ETIN BHATIA"},{id:"DCID0006764",name:"SHANI DEV MOTORS"},{id:"DCID0002858",name:"BALRAJA ASSOCIATE"},{id:"DCID0003319",name:"TCM Motors"},{id:"DCID0011112",name:"Global Solution"},{id:"DCID0003658",name:"Luxmi Cars"},{id:"DCID0016231",name:"MANISH KUMAR"},{id:"DCID0010659",name:"Manraj Financial Solution"},{id:"DCID0012718",name:"BALAJI FINANCIAL SOLUTION"},{id:"DCID0019101",name:"DIMPLE"},{id:"DCID0000652",name:"AMP FINCORP"},{id:"DCID0002281",name:"J S I ENTERPRSES"},{id:"DCID0018857",name:"LALITA"},{id:"DCID0001920",name:"AAFL_Ajay Sahu"},{id:"DCID0007326",name:"Imperia Financial Services"},{id:"DCID0018268",name:"sharma financial services"},{id:"DCID0007527",name:"Shree Hari Motors"},{id:"DCID0019370",name:"AMIT KUMAR"},{id:"DCID0018419",name:"NIRMALA"},{id:"DCID0019803",name:"LAXMI AUTOMOBILES"},{id:"DCID0017646",name:"Jagroop Singh"},{id:"DCID0020246",name:"RUPESH KUMAR"},{id:"DCID0019460",name:"GURVINDER SINGH"},{id:"DCID0019809",name:"AMIT BHALLA"},{id:"DCID0010972",name:"Dhingra Associates"},{id:"DCID0019158",name:"SURENDER SINGH"},{id:"DCID0002040",name:"Satyam Associate"},{id:"DCID0019679",name:"RANA LOAN EXPRESS"},{id:"DCID0019019",name:"Jyoti"},{id:"DCID0019047",name:"RISHI PAL THAKUR"},{id:"DCID0020912",name:"SHASHI DEVI"},{id:"DCID0020755",name:"Roji Rani"},{id:"DCID0019134",name:"RAJESH KUMAR"},{id:"DCID0009340",name:"SANDEEP BARWALA"},{id:"DCID0021683",name:"NEHA NAGPAL"},{id:"DCID0024331",name:"A V FINANCIAL SERVICES"},{id:"DCID0022632",name:"Dev Enterprises"},{id:"DCID0002552",name:"Rajesh Kumar"},{id:"DCID0018780",name:"Sharmaji Finance Service"},{id:"DCID0023965",name:"Manoj Kumar"},{id:"DCID0022851",name:"Arwinder Singh"},{id:"DCID0023404",name:"ROHIT MAHAL"},{id:"DCID0024772",name:"Ram Mehar"},{id:"DCID0021228",name:"SUDESH"},{id:"DCID0024747",name:"DUTTA ASSOCIATE"},{id:"DCID0009806",name:"Gakhar ASSOCIATE"},{id:"DCID0001701",name:"ANTIL ASSOCIATES"},{id:"DCID0012146",name:"LAXMI FINANCIAL COMPANY"},{id:"DCID0027419",name:"AUTO HUB"},{id:"DCID0027003",name:"NARESH KUMAR"},{id:"DCID0027745",name:"Dayal Associates"},{id:"DCID0016185",name:"GOHANA CAR BAZAR"},{id:"DCID0021264",name:"Rahul"},{id:"DCID0021704",name:"Hari Nath Bhatia"},{id:"DCID0028099",name:"JMD Finance Services"},{id:"DCID0007315",name:"ROYAL FINANCIAL SERVICES"},{id:"DCID0029099",name:"Shri Shyam Fincorp"},{id:"DCID0030244",name:"MONEY MARKET ASSOCIATES"},{id:"DCID0025895",name:"SAI FINANCIAL"},{id:"DCID0029521",name:"Manish Tanwar"},{id:"DCID0016268",name:"Chirag Associates"},{id:"DCID0029110",name:"R K FINANCIAL SERVICES"},{id:"DCID0017222",name:"Niral Financial Services"},{id:"DCID0010766",name:"Sunrise Financial Services"},{id:"DCID0002113",name:"Elite Motors"},{id:"DCID0030804",name:"RK GLOBAL SERVICES"},{id:"DCID0029169",name:"Keshav Kaushik"},{id:"DCID0029211",name:"SHRI BALAJI ASSOCIATES"},{id:"DCID0031443",name:"Ashish Chauhan"},{id:"DCID0029601",name:"M K COMMUNICATION"},{id:"DCID0031145",name:"Tarun"},{id:"DCID0008231",name:"Shree Krishna Finance Adviser"},{id:"DCID0011676",name:"UMA RANI"},{id:"DCID0032979",name:"Rahul Pruthi"},{id:"DCID0028062",name:"RAJ EMINENT CARS LOAN"},{id:"DCID0026186",name:"VIKASH MALIK"},{id:"DCID0021420",name:"MANINDER KAUR"},{id:"DCID0014664",name:"NARANG ASSOCIATES KNL"},{id:"DCID0033901",name:"Yashpal Sablok"},{id:"DCID0030436",name:"Shree Shyam Finance"},{id:"DCID0032790",name:"Rashi Finance Services"},{id:"DCID0025994",name:"PRIDE FINANCIAL SERVICES"},{id:"DCID0029269",name:"Baljinder Singh"},{id:"DCID0029694",name:"SHIV GANESHA"},{id:"DCID0034263",name:"ANIL KUMAR"},{id:"DCID0031954",name:"Jyoti Tyagi"},{id:"DCID0028247",name:"Vikas Rana"},{id:"DCID0034071",name:"Shorya Motors"},{id:"DCID0008371",name:"True Choice Used Car"},{id:"DCID0032274",name:"SHREE JEE ASSOCIATES"},{id:"DCID0034458",name:"Jagdamba Motors"},{id:"DCID0036515",name:"KRIDHA WEALTH SERVICES"},{id:"DCID0036319",name:"SHIV SHAKTI FINANCIAL SERVICES"},{id:"DCID0028651",name:"Govind"},{id:"DCID0035730",name:"Mahadev Motors"},{id:"DCID0036673",name:"SHAKTI ENTERPRISE"},{id:"DCID0036768",name:"SOURABH GANDHI"},{id:"DCID0036623",name:"HAVYA YADAV"},{id:"DCID0034552",name:"Shiv Ganga Sale Purchase"},{id:"DCID0037088",name:"KANTA DEVI"},{id:"DCID0037890",name:"Deepti Sahni"},{id:"DCID0036995",name:"MEHAR CAR BAZAR"},{id:"DCID0015869",name:"DEHAR LOGISTICS AND FINANCIAL SOLUTIONS"},{id:"DCID0030944",name:"Rinku"},{id:"DCID0018580",name:"Jiya Motors"},{id:"DCID0036476",name:"Lakhdatar Associates"},{id:"DCID0028765",name:"Somveer Singh"},{id:"DCID0040064",name:"PUNIT KUMAR"},{id:"DCID0039692",name:"A STAR ASSOCIATES"},{id:"DCID0039567",name:"EASY SERVICES"},{id:"DCID0040726",name:"Jai Shree Shyam Associates"},{id:"DCID0041175",name:"Ambala car bazaar"},{id:"DCID0038215",name:"SHRI HARI MOTORS"},{id:"DCID0039803",name:"BALKAR SINGH MAHINDRA"},{id:"DCID0042000",name:"Aarti verma"},{id:"DCID0041357",name:"CITY MOTORS"},{id:"DCID0040840",name:"Gurpreet singh"},{id:"DCID0018289",name:"Pulak enterprises"},{id:"DCID0016577",name:"Vaani enterprises panipat"},{id:"DCID0007257",name:"SANDEEP SAHNI"},{id:"DCID0004699",name:"RAM KUMAR"},{id:"DCID0041352",name:"vinod kumar jui"},{id:"DCID0007154",name:"AVON ASSOCIATES"},{id:"DCID0041631",name:"STAR FINANCIAL ASSOCIATES"},{id:"DCID0042004",name:"Vansh Kumar"},{id:"DCID0042447",name:"CHETAN CARS"},{id:"DCID0002126",name:"MANVINDER SINGH"},{id:"DCID0042224",name:"Rajesh Jyani"},{id:"DCID0007097",name:"Kamal dua"},{id:"DCID0042840",name:"Dishant virmani"},{id:"DCID0041151",name:"Bajwa car sale point"},{id:"DCID0040670",name:"SARTAZ KHAN"},{id:"DCID0042461",name:"Royal Associates"},{id:"DCID0009876",name:"Sonakshi enterprises"},{id:"DCID0042763",name:"Saranjeet singh"},{id:"DCID0003514",name:"City Cars"},{id:"DCID0042580",name:"Sanjay Saini"},{id:"DCID0043024",name:"GLOBAL FINSERV"},{id:"DCID0043115",name:"Bharat Financial Service"},{id:"DCID0038616",name:"RAPIDLEND TECHNOLOGIES PRIVATE LIMITED"},{id:"DCID0038681",name:"MAX CAPITAL INDIA"},{id:"DCID0042622",name:"Tejasvi enterprises"},{id:"DCID0011328",name:"Fins omniz india pvt ltd"},{id:"DCID0043708",name:"Rudra Finance"},{id:"DCID0007011",name:"Vinayak Finserv"},{id:"DCID0043868",name:"SHRI SHYAM ENTERPRISES"},{id:"DCID0019280",name:"Jatinder Kumar Bamba"},{id:"DCID0007819",name:"Dinesh Kumar"},{id:"DCID0036670",name:"Real Associates"},{id:"DCID0039174",name:"Car zone"},{id:"DCID0012003",name:"Waheguru Enterprises"},{id:"DCID0044228",name:"V K WEALTH SERVICES PRIVATE LIMITED"},{id:"DCID0011141",name:"A ONE CAR POINT"},{id:"DCID0044783",name:"SEERAT FINANCIAL SOLUTIONS"},{id:"DCID0044826",name:"POONAM RANI"},{id:"DCID0045306",name:"BHAVYA LOAN SERVICE"},{id:"DCID0029163",name:"FinBud Financial Services"},{id:"DCID0044675",name:"Sultan singh"},{id:"DCID0044257",name:"Ajay"},{id:"DCID0030175",name:"AMIT SEHGAL PNP"},{id:"DCID0039257",name:"City car bazar"},{id:"DCID0044819",name:"R.K FINANCE"},{id:"DCID0045654",name:"SANDEEP KUMAR"},{id:"DCID0043299",name:"Akarshi"},{id:"DCID0045303",name:"NIRMAL ASSOCIATES"},{id:"DCID0044862",name:"D SHOPEE"},{id:"DCID0019121",name:"KAMALDEEP SINGH"},{id:"DCID0014775",name:"Sarabjeet Kaur"},{id:"DCID0003987",name:"BABA CAR BAZAR"},{id:"DCID0044400",name:"RAMAN CAR BAZAR"},{id:"DCID0027682",name:"Versha"},{id:"DCID0002225",name:"KING LUXURY WHEELS"},{id:"DCID0045613",name:"AMIT MADAAN"},{id:"DCID0039521",name:"Loan plus"},{id:"DCID0003134",name:"Ujjwal Motors"},{id:"DCID0044323",name:"Neha kaushik"},{id:"DCID0014261",name:"SACHIN SINGH"},{id:"DCID0046315",name:"kavita"},{id:"DCID0014713",name:"Fortune Autos"},{id:"DCID0045210",name:"abhishek"},{id:"DCID0045598",name:"SHIV FINANCIAL GROUP"},{id:"DCID0026513",name:"Rupak"},{id:"DCID0042583",name:"Vishal gab"},{id:"DCID0008190",name:"G7 ENTERPRISE"},{id:"DCID0039883",name:"SUSHMA"},{id:"DCID0015334",name:"sandeep bajaj"},{id:"DCID0046962",name:"SIMRAN"},{id:"DCID0044371",name:"Bhavya Pahuja"},{id:"DCID0045808",name:"ravi sachdeva"},{id:"DCID0037791",name:"ANUREET"},{id:"DCID0013576",name:"bestway financial services"},{id:"DCID0047571",name:"A R Financial Associates"},{id:"DCID0048067",name:"JMD FINANCIAL"},{id:"DCID0048096",name:"KAMAL KANT"},{id:"DCID0047128",name:"HASIJA CAR BAZAR"},{id:"DCID0003262",name:"RAVI KUMAR"},{id:"DCID0033672",name:"Sumit kumar"},{id:"DCID0014454",name:"Sharma Financial Services"},{id:"DCID0045250",name:"RJ FINANCE"},{id:"DCID0003765",name:"Carz Gallery"},{id:"DCID0018677",name:"Kanchan Pandey"},{id:"DCID0047802",name:"7 STAR HOME LOAN AND ASSOCIATES"},{id:"DCID0044731",name:"KALKA JI MOTORS"},{id:"DCID0020499",name:"Rohit Financial Services"},{id:"DCID0003565",name:"Sai Motors"},{id:"DCID0003894",name:"GM Motors"},{id:"DCID0050032",name:"VKP FINSERV"},{id:"DCID0048016",name:"BROTHERS FINANCE SERVICES"},{id:"DCID0045111",name:"MUDRA VRIKSH"},{id:"DCID0031891",name:"Isanction Financial Services"},{id:"DCID0044277",name:"WEALTHSHOP"},{id:"DCID0050256",name:"PRATEEK SAHARAN"},{id:"DCID0045407",name:"JAI SHRI SHYAM MOTORS AND FINANCE"},{id:"DCID0047574",name:"SIKANDER"},{id:"DCID0050929",name:"SHRE RADHE FINANCIAL SERVICE"},{id:"DCID0050964",name:"GOYAL ENTERPRISES"},{id:"DCID0043626",name:"SR MONEY LOANS"},{id:"DCID0047167",name:"PANDIT JI CAR WALE"},{id:"DCID0037965",name:"QUICK LOANS"},{id:"DCID0014444",name:"Baghrajan Motors"},{id:"DCID0045286",name:"SUNIL KUMAR"},{id:"DCID0050581",name:"AMAN DEEP"},{id:"DCID0017816",name:"VIPUL MOTORS PVT LTD"},{id:"DCID0023703",name:"Singh Associates"},{id:"DCID0047549",name:"ASHISH"},{id:"DCID0044935",name:"DHAP Associates"},{id:"DCID0043895",name:"RAJIV KUMAR"},{id:"DCID0011485",name:"Satya Motors"},{id:"DCID0017499",name:"Creditline"},{id:"DCID0051823",name:"SUNIL KUMAR"},{id:"DCID0050758",name:"YOGENDRA KUMAR"},{id:"DCID0042563",name:"Anju Kakkar"},{id:"DCID0051778",name:"ROADBOATS"},{id:"DCID0051608",name:"PRITI ENTERPRISES"},{id:"DCID0013858",name:"Sunita"},{id:"DCID0040521",name:"Bhawna"},{id:"DCID0052421",name:"ROHIT BATRA"},{id:"DCID0042702",name:"Dilpreet Singh"},{id:"DCID0050061",name:"HARE RAMA ASSOCIATES"},{id:"DCID0052508",name:"HARINDER SINGH"},{id:"DCID0053038",name:"NARANG BUILDERS"},{id:"DCID0052787",name:"NEW SIRSA FINANCE AND INSURANCE"},{id:"DCID0052618",name:"Pardeep Kumar"},{id:"DCID0009666",name:"SA FINANCIAL"},{id:"DCID0052115",name:"Sher Singh"},{id:"DCID0043886",name:"DHARAMPAL SINGH BHIWANI"},{id:"DCID0021185",name:"PARVEEN BHATTI"},{id:"DCID0040718",name:"RAM RISHI"},{id:"DCID0051469",name:"Sachin Kumar"},{id:"DCID0011565",name:"SHIVAM ASSOCIATES"},{id:"DCID0021622",name:"Sr Money"},{id:"DCID0048245",name:"ANJU"},{id:"DCID0053558",name:"DAV MALIK MOTORS AND PROP."},{id:"DCID0051894",name:"DIMPLE"},{id:"DCID0030654",name:"JB FINANCIAL SERVICES"},{id:"DCID0013868",name:"JITENDER KUMAR"},{id:"DCID0042637",name:"Nishant Sharma"},{id:"DCID0002875",name:"Rajput Motors"},{id:"DCID0019168",name:"Vinod C Nandurkar"},{id:"DCID0052630",name:"A ONE LOAN SERVICES"},{id:"DCID0003789",name:"Autobots"},{id:"DCID0057562",name:"Jai Balaji Financial Services"},{id:"DCID0056882",name:"KULDEEP SINGH"},{id:"DCID0055730",name:"L R FINANCIAL SERVICES"},{id:"DCID0045577",name:"Sanjay"},{id:"DCID0056795",name:"TSC FINSERV PRIVATE LIMITED"},{id:"DCID0015896",name:"Akshita Enterprises"},{id:"DCID0056348",name:"MONIKA"},{id:"DCID0056937",name:"S.R ENTERPRISES"},{id:"DCID0056222",name:"Shri Banke Bihari Finance Sarvice"},{id:"DCID0048301",name:"Taurus Financial Srvices"},{id:"DCID0058465",name:"HR 12 MOTORS"},{id:"DCID0048737",name:"PRIDE FINCORP"},{id:"DCID0002172",name:"S R Enterprises"},{id:"DCID0059224",name:"S2 CAPITAL SERVICES"},{id:"DCID0026003",name:"ANJALI GUPTA"},{id:"DCID0003881",name:"J K Motors"},{id:"DCID0059188",name:"GURUNANAK FINANCIAL SERVICES"}
+];
+
+const ALLOWED={Login:['Approval','Rejected'],Approval:['Disbursed','Washout','Rejected'],Disbursed:[],Rejected:[],Washout:[]};
+const SCOL={Login:'#2563eb',Approval:'#d97706',Disbursed:'#16a34a',Rejected:'#dc2626',Washout:'#64748b'};
+const DEACT_REASONS=['Resigned','Terminated','Transfer'];
+
+// ═══════════════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════════════
+function getUsers(){
+  try{
+    const u=JSON.parse(localStorage.getItem('users_v7')||'null');
+    if(u) return u;
+  }catch{}
+  // seed default users
+  const defaults=[
+    {id:'U001',name:'Sushil Jangra',role:'RH',reportsTo:null,mobile:'',email:'',status:'Active',doj:'2020-01-01',doe:''},
+    {id:'U002',name:'Pawan Kumar',role:'AM',reportsTo:'U001',mobile:'',email:'',status:'Active',doj:'2020-01-01',doe:''},
+    {id:'U003',name:'Parmod',role:'AM',reportsTo:'U001',mobile:'',email:'',status:'Active',doj:'2020-01-01',doe:''},
+    {id:'U004',name:'Hanish',role:'BM',reportsTo:'U001',mobile:'',email:'',location:'Karnal',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U005',name:'Bharat Chawla',role:'BM',reportsTo:'U001',mobile:'',email:'',location:'Yamuna Nagar',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U006',name:'Suraj Mishra',role:'BM',reportsTo:'U002',mobile:'',email:'',location:'Faridabad',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U007',name:'Manoj Kumar',role:'BM',reportsTo:'U002',mobile:'',email:'',location:'Faridabad',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U008',name:'Anil',role:'BM',reportsTo:'U002',mobile:'',email:'',location:'Bhiwani',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U009',name:'Shubham',role:'BM',reportsTo:'U002',mobile:'',email:'',location:'Rohtak',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U010',name:'Ishant',role:'BM',reportsTo:'U002',mobile:'',email:'',location:'Panipat',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U011',name:'Rahul',role:'BM',reportsTo:'U003',mobile:'',email:'',location:'Sirsa',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U012',name:'Anil Kumar',role:'BM',reportsTo:'U003',mobile:'',email:'',location:'Hisar',status:'Active',doj:'2021-01-01',doe:''},
+    {id:'U013',name:'Lal Chand',role:'BM',reportsTo:'U003',mobile:'',email:'',location:'Ambala',status:'Active',doj:'2021-01-01',doe:''}
+  ];
+  saveUsers(defaults);
+  return defaults;
+}
+function saveUsers(u){localStorage.setItem('users_v7',JSON.stringify(u))}
+function getLeads(){try{return JSON.parse(localStorage.getItem('leads_v7')||'[]')}catch{return[]}}
+function saveLeads(a){localStorage.setItem('leads_v7',JSON.stringify(a))}
+function getTargets(){try{return JSON.parse(localStorage.getItem('targets_v7')||'{}')}catch{return{}}}
+function saveTargets(t){localStorage.setItem('targets_v7',JSON.stringify(t))}
+function getAudit(){try{return JSON.parse(localStorage.getItem('audit_v7')||'[]')}catch{return[]}}
+function addAudit(action,details){
+  const log=getAudit();
+  log.unshift({at:nowStr(),by:CU?CU.name:'System',action,details});
+  localStorage.setItem('audit_v7',JSON.stringify(log.slice(0,200)));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function nowStr(){return new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function monthStr(d){return(d||new Date()).toISOString().slice(0,7)}
+function fmtL(v){if(!v&&v!==0)return'—';const n=Number(v);return n>=100?'₹'+(n/100).toFixed(2).replace(/\.00$/,'')+'Cr':n.toFixed(1).replace(/\.0$/,'')+'L'}
+function fmtCr(v){if(!v&&v!==0)return'—';const n=Number(v);return n>=100?'₹'+(n/100).toFixed(2)+'Cr':'₹'+n.toFixed(1)+'L'}
+function pct(a,b){return b?Math.min(100,Math.round(a/b*100)):0}
+function nextId(){const u=getUsers();const ids=u.map(x=>parseInt(x.id.replace('U',''))||0);return'U'+(Math.max(0,...ids)+1).toString().padStart(3,'0')}
+
+function activeUsers(){return getUsers().filter(u=>u.status==='Active')}
+function allBms(){return getUsers().filter(u=>u.role==='BM')}
+function activeBms(){return activeUsers().filter(u=>u.role==='BM')}
+function allAms(){return getUsers().filter(u=>u.role==='AM')}
+function getAmBms(amId){return activeBms().filter(u=>u.reportsTo===amId)}
+function getUserById(id){return getUsers().find(u=>u.id===id)}
+function getTarget(uid,month){const t=getTargets();return t[month]&&t[month][uid]||{target:0,disbursed:0}}
+function setTarget(uid,month,target,disbursed){
+  const t=getTargets();
+  if(!t[month])t[month]={};
+  t[month][uid]={target:Number(target)||0,disbursed:Number(disbursed)||0};
+  saveTargets(t);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let CU=null;
+let dashDrill=null; // {level:'am'|'bm', id}
+const cm=monthStr();
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+function initSelects(){
+  const usel=document.getElementById('usel');
+  usel.innerHTML='<option value="">— Select name —</option>';
+  activeUsers().forEach(u=>{
+    const o=document.createElement('option');
+    o.value=u.id; o.textContent=u.name+' ('+u.role+')';
+    usel.appendChild(o);
+  });
+
+  const slBm=document.getElementById('sl-bm');
+  slBm.innerHTML='<option value="">— Select BM —</option>';
+  activeBms().forEach(u=>{
+    const o=document.createElement('option');
+    o.value=u.id; o.textContent=u.name+(u.location?' · '+u.location:'');
+    slBm.appendChild(o);
+  });
+
+  rebuildBankSelect();
+  // Set today as default login date
+  const ld=document.getElementById('inp-login-date');
+  if(ld&&!ld.value) ld.value=todayStr();
+  // Max date = today (no future dates)
+  if(ld) ld.max=todayStr();
+}
+
+function rebuildBankSelect(){
+  const sl=document.getElementById('sl-bank');
+  if(!sl) return;
+  const cur=sl.value;
+  sl.innerHTML='<option value="">— Select bank —</option>';
+  activeBankNames().forEach(name=>{
+    const o=document.createElement('option');
+    o.value=name; o.textContent=name;
+    sl.appendChild(o);
+  });
+  const oth=document.createElement('option');
+  oth.value='__other__'; oth.textContent='+ Other Bank (add new)';
+  sl.appendChild(oth);
+  if(cur) sl.value=cur;
+}
+
+initSelects();
+
+// ═══════════════════════════════════════════════════════════════════
+// USER SWITCH
+// ═══════════════════════════════════════════════════════════════════
+function onUserSwitch(){
+  const id=document.getElementById('usel').value;
+  CU=id?getUserById(id):null;
+  const rb=document.getElementById('rbadge');
+  if(CU){rb.style.display='';rb.textContent=CU.role;rb.className='rbadge rb-'+CU.role;}
+  else rb.style.display='none';
+  dashDrill=null;
+  renderHome();
+  renderDash();
+  renderRhPanel();
+  // add form
+  document.getElementById('add-prompt').style.display=CU?'none':'';
+  document.getElementById('add-form').style.display=CU?'':'none';
+  if(CU&&CU.role==='BM'){
+    document.getElementById('sl-bm').value=CU.id;
+    const am=getUserById(CU.reportsTo);
+    document.getElementById('inp-am').value=am?am.name:'Direct → Sushil';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HOME RENDER
+// ═══════════════════════════════════════════════════════════════════
+function renderHome(){
+  document.getElementById('home-prompt').style.display=CU?'none':'';
+  document.getElementById('home-body').style.display=CU?'':'none';
+  if(!CU) return;
+  if(CU.role==='RH') renderRhHome();
+  else if(CU.role==='AM') renderAmHome();
+  else renderBmHome();
+}
+
+function renderRhHome(){
+  const month=cm;
+  const leads=getLeads().filter(e=>e.month===month);
+  const bms=activeBms();
+  const ams=allAms();
+  const myTgt=getTarget(CU.id,month);
+  const myShort=myTgt.target-myTgt.disbursed;
+
+  const regionLogin=leads.filter(e=>e.status==='Login').length;
+  const regionAppr=leads.filter(e=>e.status==='Approval').length;
+  const regionDisb=myTgt.disbursed;
+
+  let html=`
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">My Target</div><div class="kpi-val" style="color:var(--purple)">${fmtL(myTgt.target)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Disbursed</div><div class="kpi-val" style="color:var(--green)">${fmtL(myTgt.disbursed)}</div></div>
+      <div class="kpi kpi-wide ${myShort>0?'kpi-shortage-red':'kpi-shortage-green'}">
+        <div class="kpi-lbl">Shortage</div>
+        <div class="kpi-val ${myShort>0?'c-sh-r':'c-sh-g'}">${myShort<=0?'✓ ':''}${fmtL(Math.abs(myShort))}</div>
+      </div>
+      <div class="kpi"><div class="kpi-lbl">Approval In-Hand</div><div class="kpi-val" style="color:var(--amber)">${regionAppr}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Login In-Hand</div><div class="kpi-val" style="color:var(--accent)">${regionLogin}</div></div>
+    </div>
+    <div class="action-row">
+      <div class="act-btn primary" onclick="showPage('add',1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Lead</span>
+      </div>
+      <div class="act-btn" onclick="showPage('dash',2)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>AM Wise Funnel</span>
+      </div>
+      <div class="act-btn" onclick="showPage('rh',3)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Set Targets</span>
+      </div>
+    </div>
+    <div class="sh">AM Wise Funnel</div>
+    ${amFunnelTable(leads,month,true)}`;
+  document.getElementById('home-body').innerHTML=html;
+  document.querySelectorAll('#home-body .ftbl tbody tr[data-amid]').forEach(tr=>{
+    tr.addEventListener('click',()=>{showPage('dash',2);setTimeout(()=>dashDrillAm(tr.dataset.amid),50);});
+  });
+}
+
+function renderAmHome(){
+  const month=cm;
+  const leads=getLeads().filter(e=>e.month===month);
+  const myTgt=getTarget(CU.id,month);
+  const myShort=myTgt.target-myTgt.disbursed;
+  const myBms=getAmBms(CU.id);
+  const bmIds=myBms.map(b=>b.id);
+  const teamLeads=leads.filter(e=>bmIds.includes(e.bmId));
+  const teamLogin=teamLeads.filter(e=>e.status==='Login').length;
+  const teamAppr=teamLeads.filter(e=>e.status==='Approval').length;
+
+  let html=`
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">My Target</div><div class="kpi-val" style="color:var(--purple)">${fmtL(myTgt.target)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Disbursed</div><div class="kpi-val" style="color:var(--green)">${fmtL(myTgt.disbursed)}</div></div>
+      <div class="kpi kpi-wide ${myShort>0?'kpi-shortage-red':'kpi-shortage-green'}">
+        <div class="kpi-lbl">Shortage</div>
+        <div class="kpi-val ${myShort>0?'c-sh-r':'c-sh-g'}">${myShort<=0?'✓ ':''}${fmtL(Math.abs(myShort))}</div>
+      </div>
+      <div class="kpi" style="border-color:var(--amber-bd)"><div class="kpi-lbl">Approval In-Hand</div><div class="kpi-val" style="color:var(--amber)">${teamAppr}</div></div>
+      <div class="kpi" style="border-color:var(--accent)"><div class="kpi-lbl">Login In-Hand</div><div class="kpi-val" style="color:var(--accent)">${teamLogin}</div></div>
+    </div>
+    <div class="action-row two">
+      <div class="act-btn primary" onclick="showPage('add',1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Lead</span>
+      </div>
+      <div class="act-btn" onclick="showPage('dash',2)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>BM Wise Funnel</span>
+      </div>
+    </div>
+    <div class="sh">My BM Funnel</div>
+    ${bmFunnelTable(myBms,leads,month,false)}`;
+  document.getElementById('home-body').innerHTML=html;
+}
+
+function renderBmHome(){
+  const month=cm;
+  const leads=getLeads().filter(e=>e.bmId===CU.id&&e.month===month);
+  const tgt=getTarget(CU.id,month);
+  const shortage=tgt.target-tgt.disbursed;
+  const login=leads.filter(e=>e.status==='Login').length;
+  const appr=leads.filter(e=>e.status==='Approval').length;
+  const disbC=leads.filter(e=>e.status==='Disbursed').length;
+  const rej=leads.filter(e=>e.status==='Rejected').length;
+  const wash=leads.filter(e=>e.status==='Washout').length;
+
+  let html=`
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">My Target</div><div class="kpi-val" style="color:var(--purple)">${fmtL(tgt.target)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Disbursed</div><div class="kpi-val" style="color:var(--green)">${fmtL(tgt.disbursed)}</div></div>
+      <div class="kpi kpi-wide ${shortage>0?'kpi-shortage-red':'kpi-shortage-green'}">
+        <div class="kpi-lbl">Shortage</div>
+        <div class="kpi-val ${shortage>0?'c-sh-r':'c-sh-g'}">${shortage<=0?'✓ ':''}${fmtL(Math.abs(shortage))}</div>
+      </div>
+      <div class="kpi" style="border-color:var(--amber-bd)"><div class="kpi-lbl">Approval In-Hand</div><div class="kpi-val" style="color:var(--amber)">${appr}</div></div>
+      <div class="kpi" style="border-color:var(--accent)"><div class="kpi-lbl">Login In-Hand</div><div class="kpi-val" style="color:var(--accent)">${login}</div></div>
+    </div>
+    <div style="margin-bottom:.875rem">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <div class="kpi" style="padding:.65rem .75rem;border-color:var(--green-bd)"><div class="kpi-lbl">Disbursed</div><div style="font-size:20px;font-weight:800;color:var(--green)">${disbC}</div></div>
+        <div class="kpi" style="padding:.65rem .75rem;border-color:var(--red-bd)"><div class="kpi-lbl">Rejected</div><div style="font-size:20px;font-weight:800;color:var(--red)">${rej}</div></div>
+        <div class="kpi" style="padding:.65rem .75rem;border-color:var(--gray-bd)"><div class="kpi-lbl">Washout</div><div style="font-size:20px;font-weight:800;color:var(--gray)">${wash}</div></div>
+      </div>
+    </div>
+    <div class="act-btn primary" onclick="showPage('add',1)" style="display:flex;flex-direction:row;gap:8px;justify-content:center;margin-bottom:1rem">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span style="font-size:14px">Add New Lead</span>
+    </div>
+    <div class="sh">My Cases <span class="badge">${leads.length}</span></div>
+    <div class="f-row">
+      <select class="f-sel" id="bm-fst" onchange="renderBmCases()">
+        <option value="">All Status</option>
+        <option>Login</option><option>Approval</option><option>Disbursed</option><option>Rejected</option><option>Washout</option>
+      </select>
+    </div>
+    <div id="bm-cases-wrap"></div>`;
+  document.getElementById('home-body').innerHTML=html;
+  renderBmCases();
+}
+
+function renderBmCases(){
+  const fst=document.getElementById('bm-fst')?.value||'';
+  let leads=getLeads().filter(e=>e.bmId===CU?.id);
+  if(fst) leads=leads.filter(e=>e.status===fst);
+  leads=leads.slice().reverse();
+  const wrap=document.getElementById('bm-cases-wrap');
+  if(wrap) wrap.innerHTML=leads.length?leads.map(l=>caseCard(l)).join(''):'<div class="empty">No cases yet.</div>';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// FUNNEL TABLES
+// ═══════════════════════════════════════════════════════════════════
+function amFunnelTable(leads,month,clickable=false){
+  const ams=allAms();
+  let html=`<div class="ftbl-wrap"><table class="ftbl">
+    <thead><tr>
+      <th>AM</th><th class="num c-tgt">Target</th><th class="num c-dis">Disb</th>
+      <th class="num">Shortage</th><th class="num c-apr">Appr</th><th class="num c-log">Login</th><th>BMs</th>
+    </tr></thead><tbody>`;
+  ams.forEach(am=>{
+    const t=getTarget(am.id,month);
+    const short=t.target-t.disbursed;
+    const bms=getAmBms(am.id);
+    const bmIds=bms.map(b=>b.id);
+    const al=leads.filter(e=>bmIds.includes(e.bmId));
+    const login=al.filter(e=>e.status==='Login').length;
+    const appr=al.filter(e=>e.status==='Approval').length;
+    const p=pct(t.disbursed,t.target);
+    html+=`<tr ${clickable?`data-amid="${am.id}"`:''}">
+      <td><div style="font-weight:700;font-size:13px">${am.name}</div></td>
+      <td class="num c-tgt">${fmtL(t.target)}</td>
+      <td><div class="num c-dis">${fmtL(t.disbursed)}</div><div class="prog"><div class="prog-f" style="width:${p}%;background:${p>=100?'var(--green)':'var(--accent)'}"></div></div></td>
+      <td class="num ${short>0?'c-sh-r':'c-sh-g'}">${short<=0?'✓':''} ${fmtL(Math.abs(short))}</td>
+      <td class="num c-apr">${appr}</td>
+      <td class="num c-log">${login}</td>
+      <td style="text-align:center;font-weight:600">${bms.length}</td>
+    </tr>`;
+  });
+  // Direct BMs under RH
+  const directBms=activeBms().filter(b=>getUserById(b.reportsTo)?.role==='RH');
+  if(directBms.length){
+    const dl=leads.filter(e=>directBms.map(b=>b.id).includes(e.bmId));
+    html+=`<tr style="background:var(--teal-bg)">
+      <td><div style="font-weight:700;font-size:13px;color:var(--teal)">Direct (RH)</div></td>
+      <td class="num c-tgt">—</td><td class="num c-dis">—</td><td class="num">—</td>
+      <td class="num c-apr">${dl.filter(e=>e.status==='Approval').length}</td>
+      <td class="num c-log">${dl.filter(e=>e.status==='Login').length}</td>
+      <td style="text-align:center;font-weight:600">${directBms.length}</td>
+    </tr>`;
+  }
+  html+='</tbody></table></div>';
+  return html;
+}
+
+function bmFunnelTable(bms,leads,month,clickable=false){
+  if(!bms.length) return '<div class="empty">No BMs.</div>';
+  let html=`<div class="ftbl-wrap"><table class="ftbl">
+    <thead><tr>
+      <th>BM</th><th class="num c-tgt">Target</th><th class="num c-dis">Disb</th>
+      <th class="num">Shortage</th><th class="num c-apr">Appr</th><th class="num c-log">Login</th>
+    </tr></thead><tbody>`;
+  bms.forEach(bm=>{
+    const t=getTarget(bm.id,month);
+    const short=t.target-t.disbursed;
+    const bl=leads.filter(e=>e.bmId===bm.id);
+    const login=bl.filter(e=>e.status==='Login').length;
+    const appr=bl.filter(e=>e.status==='Approval').length;
+    const p=pct(t.disbursed,t.target);
+    html+=`<tr ${clickable?`data-bmid="${bm.id}"`:''}">
+      <td><div style="font-weight:700;font-size:13px">${bm.name}</div><div style="font-size:10px;color:var(--muted)">${bm.location||''}</div></td>
+      <td class="num c-tgt">${fmtL(t.target)}</td>
+      <td><div class="num c-dis">${fmtL(t.disbursed)}</div><div class="prog"><div class="prog-f" style="width:${p}%;background:${p>=100?'var(--green)':'var(--accent)'}"></div></div></td>
+      <td class="num ${short>0?'c-sh-r':'c-sh-g'}">${short<=0?'✓':''} ${fmtL(Math.abs(short))}</td>
+      <td class="num c-apr">${appr}</td>
+      <td class="num c-log">${login}</td>
+    </tr>`;
+  });
+  html+='</tbody></table></div>';
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DASHBOARD PAGE
+// ═══════════════════════════════════════════════════════════════════
+function renderDash(){
+  if(!CU||CU.role==='BM'){
+    document.getElementById('dash-no').style.display='';
+    document.getElementById('dash-body').style.display='none';
+    return;
+  }
+  document.getElementById('dash-no').style.display='none';
+  document.getElementById('dash-body').style.display='';
+  dashDrill=null;
+  document.getElementById('dash-back').style.display='none';
+  const month=document.getElementById('dash-month').value||cm;
+  const leads=getLeads().filter(e=>e.month===month);
+
+  if(CU.role==='RH'){
+    document.getElementById('dash-content').innerHTML='<div class="sec-title">AM Wise Funnel</div>'+amFunnelTable(leads,month,true);
+    document.querySelectorAll('#dash-content .ftbl tbody tr[data-amid]').forEach(tr=>{
+      tr.addEventListener('click',()=>dashDrillAm(tr.dataset.amid));
+    });
+  } else {
+    const myBms=getAmBms(CU.id);
+    document.getElementById('dash-content').innerHTML='<div class="sec-title">BM Wise Funnel</div>'+bmFunnelTable(myBms,leads,month,true);
+    document.querySelectorAll('#dash-content .ftbl tbody tr[data-bmid]').forEach(tr=>{
+      tr.addEventListener('click',()=>dashDrillBm(tr.dataset.bmid));
+    });
+  }
+}
+
+function dashDrillAm(amId){
+  dashDrill={level:'am',id:amId};
+  const am=getUserById(amId);
+  const month=document.getElementById('dash-month').value||cm;
+  const leads=getLeads().filter(e=>e.month===month);
+  const bms=getAmBms(amId);
+  document.getElementById('dash-back').style.display='flex';
+  document.getElementById('dash-back-lbl').textContent='Back to AM Funnel';
+  document.getElementById('dash-content').innerHTML=
+    `<div class="sec-title">${am.name}'s BM Funnel</div>`+bmFunnelTable(bms,leads,month,true);
+  document.querySelectorAll('#dash-content .ftbl tbody tr[data-bmid]').forEach(tr=>{
+    tr.addEventListener('click',()=>dashDrillBm(tr.dataset.bmid));
+  });
+}
+
+function dashDrillBm(bmId){
+  dashDrill={level:'bm',id:bmId};
+  const bm=getUserById(bmId);
+  const month=document.getElementById('dash-month').value||cm;
+  const leads=getLeads().filter(e=>e.bmId===bmId);
+  const tgt=getTarget(bmId,month);
+  const short=tgt.target-tgt.disbursed;
+  const login=leads.filter(e=>e.status==='Login').length;
+  const appr=leads.filter(e=>e.status==='Approval').length;
+  const disbC=leads.filter(e=>e.status==='Disbursed').length;
+  const rej=leads.filter(e=>e.status==='Rejected').length;
+  const wash=leads.filter(e=>e.status==='Washout').length;
+  const am=getUserById(bm.reportsTo);
+
+  document.getElementById('dash-back').style.display='flex';
+  document.getElementById('dash-back-lbl').textContent='Back';
+
+  let html=`
+    <div style="font-size:15px;font-weight:800;margin-bottom:.875rem">${bm.name} <span style="font-size:11px;font-weight:500;color:var(--muted)">${bm.location||''} · AM: ${am?am.name:'Direct'}</span></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-lbl">Target</div><div class="kpi-val" style="color:var(--purple)">${fmtL(tgt.target)}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Disbursed</div><div class="kpi-val" style="color:var(--green)">${fmtL(tgt.disbursed)}</div></div>
+      <div class="kpi kpi-wide ${short>0?'kpi-shortage-red':'kpi-shortage-green'}"><div class="kpi-lbl">Shortage</div><div class="kpi-val ${short>0?'c-sh-r':'c-sh-g'}">${short<=0?'✓ ':''}${fmtL(Math.abs(short))}</div></div>
+      <div class="kpi" style="border-color:var(--amber-bd)"><div class="kpi-lbl">Approval In-Hand</div><div class="kpi-val" style="color:var(--amber)">${appr}</div></div>
+      <div class="kpi" style="border-color:var(--accent)"><div class="kpi-lbl">Login In-Hand</div><div class="kpi-val" style="color:var(--accent)">${login}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.875rem">
+      <div class="kpi" style="padding:.65rem .75rem;border-color:var(--green-bd)"><div class="kpi-lbl">Disbursed</div><div style="font-size:20px;font-weight:800;color:var(--green)">${disbC}</div></div>
+      <div class="kpi" style="padding:.65rem .75rem;border-color:var(--red-bd)"><div class="kpi-lbl">Rejected</div><div style="font-size:20px;font-weight:800;color:var(--red)">${rej}</div></div>
+      <div class="kpi" style="padding:.65rem .75rem;border-color:var(--gray-bd)"><div class="kpi-lbl">Washout</div><div style="font-size:20px;font-weight:800;color:var(--gray)">${wash}</div></div>
+    </div>
+    <div class="sh">All Cases <span class="badge">${leads.length}</span></div>
+    ${leads.slice().reverse().map(l=>caseCard(l)).join('')||'<div class="empty">No cases.</div>'}`;
+  document.getElementById('dash-content').innerHTML=html;
+}
+
+function dashBack(){
+  if(dashDrill?.level==='bm'&&CU.role==='RH'){
+    dashDrillAm(getUserById(getUserById(dashDrill.id).reportsTo)?.id||dashDrill.id);
+  } else {
+    dashDrill=null;
+    document.getElementById('dash-back').style.display='none';
+    renderDash();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CASE CARD
+// ═══════════════════════════════════════════════════════════════════
+function caseCard(lead){
+  const allowed=ALLOWED[lead.status]||[];
+  const canChange=CU&&(CU.role==='AM'||CU.role==='RH');
+  const bm=getUserById(lead.bmId);
+  const am=getUserById(lead.amId);
+  const histItems=(lead.history||[]).map(h=>`
+    <div class="hist-item">
+      <div class="hist-dot" style="background:${SCOL[h.status]||'#888'}"></div>
+      <div class="hist-txt"><strong>${h.status}</strong> · ${h.by} · ${h.at}</div>
+    </div>`).join('');
+  let actHtml='';
+  if(canChange&&allowed.length){
+    const btns=allowed.map(s=>`<button class="act-pill ap-${s}" onclick="changeStatus('${lead.id}','${s}')">${s}</button>`).join('');
+    actHtml=`<div class="act-bar">${btns}<span style="font-size:10px;color:var(--hint)">Move to</span></div>`;
+  }
+  return `<div class="case-card">
+    <div class="cc-top">
+      <div><div class="cc-name">${lead.custName}</div><div class="cc-reg">${lead.regNo}</div></div>
+      <span class="pill p-${lead.status}">${lead.status}</span>
+    </div>
+    <div class="cc-meta">
+      <div><div class="cm-l">Mobile</div><div class="cm-v">${lead.mobile||'—'}</div></div>
+      <div><div class="cm-l">Product</div><div class="cm-v">${lead.product||'—'}</div></div>
+      <div><div class="cm-l">Bank</div><div class="cm-v">${lead.bank}</div></div>
+      <div><div class="cm-l">Dealer</div><div class="cm-v">${lead.dealerName}</div></div>
+      <div><div class="cm-l">Amount</div><div class="cm-v cm-amt">₹${Number(lead.loanAmount||0).toLocaleString('en-IN')}</div></div>
+      <div><div class="cm-l">Location</div><div class="cm-v">${lead.location||'—'}</div></div>
+      <div><div class="cm-l">Login Date</div><div class="cm-v">${lead.date||'—'}</div></div>
+      <div><div class="cm-l">Disb Date</div><div class="cm-v">${lead.disbDate||'—'}</div></div>
+      ${lead.remarks?`<div style="grid-column:span 2"><div class="cm-l">Remarks</div><div class="cm-v" style="white-space:normal">${lead.remarks}</div></div>`:''}
+    </div>
+    <div class="hist-wrap"><div class="hist-ttl">Status History</div>${histItems}</div>
+    ${actHtml}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATUS CHANGE
+// ═══════════════════════════════════════════════════════════════════
+function changeStatus(leadId,newStatus){
+  if(!CU||CU.role==='BM'){alert('Only AM or RH can change status.');return;}
+  const leads=getLeads();
+  const idx=leads.findIndex(l=>l.id===leadId);
+  if(idx===-1) return;
+  const lead=leads[idx];
+  if(!(ALLOWED[lead.status]||[]).includes(newStatus)){alert('Invalid transition.');return;}
+  const old=lead.status;
+  lead.status=newStatus;
+  lead.history=lead.history||[];
+  lead.history.push({status:newStatus,by:CU.name,role:CU.role,at:nowStr()});
+  if(newStatus==='Disbursed'&&!lead.disbDate) lead.disbDate=todayStr();
+  leads[idx]=lead;
+  saveLeads(leads);
+  addAudit('Status Change',`Lead ${leadId}: ${old} → ${newStatus} for ${lead.custName}`);
+  renderHome();
+  if(dashDrill) dashDrillBm(dashDrill.id); else renderDash();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ADD LEAD
+// ═══════════════════════════════════════════════════════════════════
+function onBmSel(){
+  const id=document.getElementById('sl-bm').value;
+  if(!id){document.getElementById('inp-am').value='';return;}
+  const bm=getUserById(id);
+  const am=getUserById(bm?.reportsTo);
+  document.getElementById('inp-am').value=am?am.name:(bm?.reportsTo?'Direct → Sushil':'—');
+  clearDealer();
+  const dsi=document.getElementById('dl-search');
+  if(dsi) dsi.placeholder='Search dealer for '+bm.name+'…';
+}
+
+function onBankSel(){
+  const v=document.getElementById('sl-bank').value;
+  document.getElementById('bank-other-wrap').style.display=v==='__other__'?'':'none';
+  if(v==='__other__') document.getElementById('inp-bank-other').focus();
+}
+
+function submitLead(){
+  if(!CU){showT('t-err','Select your name first.');return;}
+  const bmId=document.getElementById('sl-bm').value;
+  const cust=document.getElementById('inp-cust').value.trim();
+  const mobile=document.getElementById('inp-mobile').value.trim();
+  const amt=document.getElementById('inp-amt').value;
+  const bankSel=document.getElementById('sl-bank').value;
+  const bankOther=document.getElementById('inp-bank-other').value.trim();
+  const did=document.getElementById('inp-did').value;
+  const dname=document.getElementById('inp-dname').value;
+  const loginDate=document.getElementById('inp-login-date').value;
+  const product=document.getElementById('sl-product').value;
+  const remarks=document.getElementById('inp-remarks').value.trim();
+
+  // Validations
+  if(!bmId||!cust||!mobile||!amt||!bankSel||!did||!loginDate||!product){
+    showT('t-err','Please fill all required fields.');return;
+  }
+  if(bankSel==='__other__'&&!bankOther){
+    showT('t-err','Please enter the bank name.');return;
+  }
+  if(loginDate>todayStr()){
+    showT('t-err','Login date cannot be in the future.');return;
+  }
+
+  // Resolve bank name
+  let bankName=bankSel==='__other__'?bankOther:bankSel;
+
+  // Save new bank to master if it's new
+  if(bankSel==='__other__'&&bankOther){
+    const banks=getMasterBanks();
+    if(!banks.find(b=>b.name.toLowerCase()===bankOther.toLowerCase())){
+      banks.push({id:'BK'+Date.now(),name:bankOther,addedBy:CU.name,addedDate:todayStr(),status:'Active'});
+      saveMasterBanks(banks);
+      rebuildBankSelect();
+      addAudit('Bank Added',`New bank "${bankOther}" added by ${CU.name}`);
+    }
+  }
+
+  // Duplicate check: same mobile + same bank
+  const leads=getLeads();
+  const dup=leads.find(e=>e.mobile===mobile&&e.bank===bankName&&e.status!=='Rejected'&&e.status!=='Washout');
+  if(dup){
+    if(!confirm(`⚠️ Duplicate Alert!\nA lead for mobile ${mobile} with ${bankName} already exists (${dup.custName}, Status: ${dup.status}).\n\nContinue anyway?`)) return;
+  }
+
+  const bm=getUserById(bmId);
+  const am=getUserById(bm?.reportsTo);
+  leads.push({
+    id:'LD'+Date.now(),
+    date:loginDate, month:loginDate.slice(0,7),
+    submittedBy:CU.name,submittedById:CU.id,
+    bmId:bm.id,bmName:bm.name,
+    amId:am?am.id:'',amName:am?am.name:'Direct',
+    location:bm.location||'',
+    custName:cust, mobile,
+    bank:bankName,
+    dealerId:did, dealerName:dname,
+    loanAmount:Number(amt),
+    product, remarks,
+    disbDate:'',
+    status:'Login',
+    history:[{status:'Login',by:CU.name,role:CU.role,at:nowStr()}]
+  });
+  saveLeads(leads);
+  addAudit('Lead Added',`${cust} (${mobile}) via ${bankName} by ${CU.name} for BM ${bm.name}`);
+  showT('t-add');
+  // Reset form
+  ['inp-cust','inp-mobile','inp-amt','inp-bank-other','inp-remarks'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('sl-bank').value='';
+  document.getElementById('sl-product').value='';
+  document.getElementById('inp-login-date').value=todayStr();
+  document.getElementById('bank-other-wrap').style.display='none';
+  clearDealer();
+  if(CU.role!=='BM'){document.getElementById('sl-bm').value='';document.getElementById('inp-am').value='';}
+  renderHome();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RH PANEL
+// ═══════════════════════════════════════════════════════════════════
+function renderRhPanel(){
+  const isRH=CU&&CU.role==='RH';
+  document.getElementById('rh-no').style.display=isRH?'none':'';
+  document.getElementById('rh-body').style.display=isRH?'':'none';
+  if(isRH) document.getElementById('rh-tool-content').innerHTML='';
+}
+
+function showRhTool(tool){
+  if(tool==='targets') renderTargetsTool();
+  else if(tool==='bms') renderManageBms();
+  else if(tool==='masters') renderMasterLists();
+  else if(tool==='audit') renderAuditLog();
+  document.getElementById('rh-tool-content').scrollIntoView({behavior:'smooth'});
+}
+
+// TARGETS TOOL
+function renderTargetsTool(){
+  const month=cm;
+  const users=getUsers().filter(u=>u.role!=='RH'||u.id===CU?.id);
+  const rhUser=getUsers().find(u=>u.role==='RH');
+  const ams=allAms();
+
+  let html=`<div class="sec-title" style="margin-top:.5rem">Set Targets</div>
+    <div class="month-row"><input type="month" class="month-inp" id="tgt-month" value="${month}" onchange="renderTargetsTool()"/></div>
+    <div class="card" id="tgt-card">`;
+
+  // RH own target
+  html+=`<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:4px">RH Target</div>`;
+  [rhUser].filter(Boolean).forEach(u=>html+=tgtRow(u,month));
+
+  // AM targets
+  html+=`<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:4px">AM Targets</div>`;
+  ams.forEach(u=>html+=tgtRow(u,month));
+
+  // BM targets
+  html+=`<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:4px">BM Targets</div>`;
+  activeBms().forEach(u=>html+=tgtRow(u,month));
+
+  html+=`</div><button class="btn btn-blue" onclick="saveAllTargets()">Save All Targets</button>
+    <div class="toast t-ok" id="t-tgt">Targets saved!</div>`;
+  document.getElementById('rh-tool-content').innerHTML=html;
+}
+
+function tgtRow(u,month){
+  const t=getTarget(u.id,month);
+  const am=getUserById(u.reportsTo);
+  const k=u.id;
+  return `<div class="tgt-row">
+    <div><div class="tgt-name">${u.name} <span style="font-size:10px;padding:2px 6px;border-radius:10px;background:var(--surface);color:var(--muted)">${u.role}</span></div>
+    <div class="tgt-sub">${u.location||''}${am?' · '+am.name:''}</div></div>
+    <div style="display:flex;gap:8px">
+      <div><input class="tgt-inp" type="number" id="tt-${k}" value="${t.target||''}" placeholder="0" step="0.1"/><div class="tgt-lbl">Target (L)</div></div>
+      <div><input class="tgt-inp" type="number" id="td-${k}" value="${t.disbursed||''}" placeholder="0" step="0.1"/><div class="tgt-lbl">Disb (L)</div></div>
+    </div>
+  </div>`;
+}
+
+function saveAllTargets(){
+  const month=document.getElementById('tgt-month')?.value||cm;
+  const allU=getUsers();
+  allU.forEach(u=>{
+    const tt=document.getElementById('tt-'+u.id);
+    const td=document.getElementById('td-'+u.id);
+    if(tt||td){
+      setTarget(u.id,month,tt?.value||0,td?.value||0);
+    }
+  });
+  addAudit('Targets Updated',`Targets set for ${month} by ${CU?.name}`);
+  showT('t-tgt');
+  renderHome();
+}
+
+// MANAGE BMS
+function renderManageBms(){
+  const bms=getUsers().filter(u=>u.role==='BM');
+  const ams=allAms();
+  let html=`<div class="sec-title" style="margin-top:.5rem">Manage BMs</div>
+    <div class="card">`;
+  bms.forEach(bm=>{
+    const am=getUserById(bm.reportsTo);
+    html+=`<div class="user-row">
+      <div>
+        <div class="user-name">${bm.name} <span class="pill ${bm.status==='Active'?'p-Active':'p-Inactive'}" style="font-size:10px;padding:2px 7px">${bm.status}</span></div>
+        <div class="user-sub">${bm.location||''} · ${am?am.name:'Direct'} · DOJ: ${bm.doj}</div>
+      </div>
+      ${bm.status==='Active'
+        ?`<button class="btn-sm btn-sm-red" onclick="deactivateBm('${bm.id}')">Deactivate</button>`
+        :`<button class="btn-sm btn-sm-blue" onclick="reactivateBm('${bm.id}')">Reactivate</button>`}
+    </div>`;
+  });
+  html+=`</div>
+    <div class="sec-title">Add New BM</div>
+    <div class="card">
+      <div class="f2">
+        <div class="field full"><label>Full Name</label><input type="text" id="nb-name" placeholder="BM Name"/></div>
+        <div class="field"><label>Mobile</label><input type="text" id="nb-mob" placeholder="98765 43210"/></div>
+        <div class="field"><label>Email</label><input type="text" id="nb-email" placeholder="bm@email.com"/></div>
+        <div class="field full"><label>Location</label><input type="text" id="nb-loc" placeholder="City name"/></div>
+        <div class="field full"><label>Reports To (AM)</label>
+          <select id="nb-am"><option value="U001">Direct → Sushil (RH)</option>${ams.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>DOJ</label><input type="date" id="nb-doj" value="${todayStr()}"/></div>
+        <div class="field"><label>Target (L)</label><input type="number" id="nb-tgt" placeholder="0" step="0.1"/></div>
+      </div>
+      <button class="btn btn-blue" onclick="addNewBm()">Add BM</button>
+      <div class="toast t-ok" id="t-bm">BM added!</div>
+      <div class="toast t-err" id="t-bm-err"></div>
+    </div>`;
+  document.getElementById('rh-tool-content').innerHTML=html;
+}
+
+function deactivateBm(uid){
+  const reason=prompt('Reason: Resigned / Terminated / Transfer');
+  if(!reason) return;
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.id===uid);
+  if(idx===-1) return;
+  const bm=users[idx];
+  users[idx]={...bm,status:'Inactive',doe:todayStr(),deactReason:reason};
+  saveUsers(users);
+  addAudit('BM Deactivated',`${bm.name} deactivated. Reason: ${reason}`);
+  initSelects();
+  renderManageBms();
+  renderHome();
+}
+
+function reactivateBm(uid){
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.id===uid);
+  if(idx===-1) return;
+  const bm=users[idx];
+  users[idx]={...bm,status:'Active',doe:''};
+  saveUsers(users);
+  addAudit('BM Reactivated',`${bm.name} reactivated`);
+  initSelects();
+  renderManageBms();
+  renderHome();
+}
+
+function addNewBm(){
+  const name=document.getElementById('nb-name').value.trim();
+  const mob=document.getElementById('nb-mob').value.trim();
+  const email=document.getElementById('nb-email').value.trim();
+  const loc=document.getElementById('nb-loc').value.trim();
+  const amId=document.getElementById('nb-am').value;
+  const doj=document.getElementById('nb-doj').value;
+  const tgt=document.getElementById('nb-tgt').value;
+  if(!name||!loc||!doj){showT('t-bm-err','Name, Location and DOJ are required.');return;}
+  const users=getUsers();
+  const newUser={id:nextId(),name,role:'BM',reportsTo:amId,mobile:mob,email,location:loc,status:'Active',doj,doe:''};
+  users.push(newUser);
+  saveUsers(users);
+  if(tgt) setTarget(newUser.id,cm,tgt,0);
+  addAudit('BM Added',`${name} added. Location: ${loc}. Reports to: ${getUserById(amId)?.name||amId}`);
+  initSelects();
+  showT('t-bm');
+  ['nb-name','nb-mob','nb-email','nb-loc','nb-tgt'].forEach(id=>document.getElementById(id).value='');
+  setTimeout(()=>renderManageBms(),1000);
+}
+
+// MASTER LISTS (Banks + Dealers)
+function renderMasterLists(){
+  const banks=getMasterBanks();
+  const dealers=getMasterDealers();
+  let html=`<div class="sec-title" style="margin-top:.5rem">Master Banks</div>
+    <div class="card">`;
+  banks.forEach(b=>{
+    html+=`<div class="user-row">
+      <div><div class="user-name">${b.name}</div><div class="user-sub">Added by ${b.addedBy} · ${b.addedDate}</div></div>
+      ${b.status==='Active'
+        ?`<button class="btn-sm btn-sm-red" onclick="toggleBank('${b.id}','Inactive')">Deactivate</button>`
+        :`<button class="btn-sm btn-sm-blue" onclick="toggleBank('${b.id}','Active')">Activate</button>`}
+    </div>`;
+  });
+  html+=`</div>
+    <div class="sec-title">Master Dealers <span class="badge">${dealers.length}</span></div>
+    <div class="card">`;
+  dealers.slice(0,50).forEach(d=>{
+    html+=`<div class="user-row">
+      <div><div class="user-name">${d.name}</div><div class="user-sub">${d.location||''}${d.mobile?' · '+d.mobile:''}</div></div>
+      ${d.status==='Active'
+        ?`<button class="btn-sm btn-sm-red" onclick="toggleDealer('${d.id}','Inactive')">Deactivate</button>`
+        :`<button class="btn-sm btn-sm-blue" onclick="toggleDealer('${d.id}','Active')">Activate</button>`}
+    </div>`;
+  });
+  if(dealers.length>50) html+=`<div style="text-align:center;color:var(--muted);font-size:12px;padding:.5rem">+${dealers.length-50} more dealers</div>`;
+  html+=`</div>`;
+  document.getElementById('rh-tool-content').innerHTML=html;
+}
+function toggleBank(id,status){
+  const banks=getMasterBanks();
+  const idx=banks.findIndex(b=>b.id===id);
+  if(idx===-1) return;
+  banks[idx].status=status;
+  saveMasterBanks(banks);
+  addAudit('Bank '+status,`Bank "${banks[idx].name}" set to ${status} by ${CU?.name}`);
+  rebuildBankSelect();
+  renderMasterLists();
+}
+function toggleDealer(id,status){
+  const dealers=getMasterDealers();
+  const idx=dealers.findIndex(d=>d.id===id);
+  if(idx===-1) return;
+  dealers[idx].status=status;
+  saveMasterDealers(dealers);
+  addAudit('Dealer '+status,`Dealer "${dealers[idx].name}" set to ${status} by ${CU?.name}`);
+  renderMasterLists();
+}
+
+// AUDIT LOG
+function renderAuditLog(){
+  const log=getAudit();
+  let html=`<div class="sec-title" style="margin-top:.5rem">Audit Log</div><div class="card">`;
+  if(!log.length) html+='<div class="empty">No audit entries yet.</div>';
+  else html+=log.map(e=>`<div class="audit-item">
+    <div class="audit-action">${e.action}</div>
+    <div class="audit-meta">${e.details}</div>
+    <div class="audit-meta" style="margin-top:2px;font-size:11px">${e.by} · ${e.at}</div>
+  </div>`).join('');
+  html+='</div>';
+  document.getElementById('rh-tool-content').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DEALER SEARCH
+// ═══════════════════════════════════════════════════════════════════
+function getActiveDealersForBm(){
+  // Get currently selected BM name
+  const bmId=document.getElementById('sl-bm')?.value;
+  const bm=bmId?getUserById(bmId):null;
+  const bmName=bm?.name||'';
+
+  // Normalize name to match map keys
+  const normalize=n=>n.replace(/\.$/, '').trim();
+  const normBmName=normalize(bmName);
+
+  // Try exact match first, then case-insensitive
+  let mapped=BM_DEALER_MAP[normBmName]||BM_DEALER_MAP[normBmName.toLowerCase()]||null;
+  if(!mapped){
+    // Try partial match (e.g. "Lal Chand" vs "Lalchand")
+    const key=Object.keys(BM_DEALER_MAP).find(k=>k.toLowerCase()===normBmName.toLowerCase());
+    if(key) mapped=BM_DEALER_MAP[key];
+  }
+
+  if(mapped) return mapped; // BM's own dealers
+
+  // Fallback: show all active master dealers
+  return activeDealers().map(d=>({id:d.id,name:d.name}));
+}
+
+function openDrop(){filterDealers();document.getElementById('dl-drop').classList.add('open');document.addEventListener('click',closeDrop,true);}
+function closeDrop(e){
+  const wrap=document.querySelector('.dl-wrap');
+  if(wrap&&!wrap.contains(e.target)){document.getElementById('dl-drop').classList.remove('open');document.removeEventListener('click',closeDrop,true);}
+}
+function filterDealers(){
+  const q=document.getElementById('dl-search').value.toLowerCase();
+  const list=getActiveDealersForBm();
+  const f=q?list.filter(d=>d.name.toLowerCase().includes(q)||(d.id&&d.id.toLowerCase().includes(q))):list;
+
+  const bmId=document.getElementById('sl-bm')?.value;
+  const hasBm=!!bmId;
+  const hint=hasBm?`${f.length} dealers for this BM`:'Select BM first to filter dealers';
+
+  let html=`<div style="font-size:10px;color:var(--hint);padding:6px 12px;border-bottom:1px solid var(--border)">${hint}</div>`;
+  html+=f.slice(0,80).map(d=>`
+    <div class="dl-opt" onclick="selDealer('${d.id}','${d.name.replace(/'/g,"\\'")}')">
+      <div class="dl-opt-n">${d.name}</div><div class="dl-opt-id">${d.id||''}</div>
+    </div>`).join('');
+  html+=`<div class="dl-opt" style="color:var(--accent);font-weight:600;border-top:1px solid var(--border)" onclick="openDealerPopup()">+ Add New Dealer / Channel</div>`;
+  document.getElementById('dl-drop').innerHTML=html;
+  document.getElementById('dl-drop').classList.add('open');
+}
+function selDealer(id,name){
+  document.getElementById('inp-did').value=id;
+  document.getElementById('inp-dname').value=name;
+  document.getElementById('dl-search').value='';
+  const chip=document.getElementById('dl-chip');
+  document.getElementById('dl-chip-txt').textContent=name;
+  chip.style.display='flex';
+  document.getElementById('dl-drop').classList.remove('open');
+}
+function clearDealer(){
+  document.getElementById('inp-did').value='';
+  document.getElementById('inp-dname').value='';
+  document.getElementById('dl-search').value='';
+  document.getElementById('dl-chip').style.display='none';
+}
+function openDealerPopup(){
+  document.getElementById('dl-drop').classList.remove('open');
+  const ov=document.getElementById('dealer-overlay');
+  ov.style.display='flex';
+  ['nd-name','nd-contact','nd-mobile','nd-loc'].forEach(id=>document.getElementById(id).value='');
+}
+function closeDealerPopup(){document.getElementById('dealer-overlay').style.display='none';}
+function saveNewDealer(){
+  const name=document.getElementById('nd-name').value.trim();
+  const contact=document.getElementById('nd-contact').value.trim();
+  const mobile=document.getElementById('nd-mobile').value.trim();
+  const loc=document.getElementById('nd-loc').value.trim();
+  if(!name||!mobile){showT('t-nd-err','Dealer Name and Mobile are required.');return;}
+  const dealers=getMasterDealers();
+  if(dealers.find(d=>d.name.toLowerCase()===name.toLowerCase())){showT('t-nd-err','This dealer already exists.');return;}
+  const newId='DC'+Date.now();
+  dealers.push({id:newId,name,contactPerson:contact,mobile,location:loc,addedBy:CU?CU.name:'System',addedDate:todayStr(),status:'Active'});
+  saveMasterDealers(dealers);
+  addAudit('Dealer Added',`"${name}" added by ${CU?.name||'System'}`);
+  selDealer(newId,name);
+  closeDealerPopup();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════════
+function exportDash(){
+  const all=getLeads();
+  if(!all.length){alert('No leads to export.');return;}
+  const month=document.getElementById('dash-month').value||cm;
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1: All cases
+  const ws1=XLSX.utils.json_to_sheet(all.map(e=>({
+    'Lead ID':e.id,'Login Date':e.date,'Month':e.month,
+    'BM':e.bmName,'AM':e.amName,'Location':e.location,
+    'Customer':e.custName,'Mobile':e.mobile||'',
+    'Loan Amount':e.loanAmount,'Bank':e.bank,
+    'Dealer':e.dealerName,'Product':e.product||'',
+    'Status':e.status,'Disb Date':e.disbDate||'',
+    'Remarks':e.remarks||'',
+    'History':(e.history||[]).map(h=>`${h.status} by ${h.by} at ${h.at}`).join(' | ')
+  })));
+  XLSX.utils.book_append_sheet(wb,ws1,'All Cases');
+
+  // Sheet 2: BM summary for selected month
+  const mLeads=all.filter(e=>e.month===month);
+  const ws2=XLSX.utils.json_to_sheet(activeBms().map(bm=>{
+    const am=getUserById(bm.reportsTo);
+    const t=getTarget(bm.id,month);
+    const bl=mLeads.filter(e=>e.bmId===bm.id);
+    return{'BM':bm.name,'Location':bm.location||'','AM':am?am.name:'Direct',
+      'Target (L)':t.target,'Disbursed (L)':t.disbursed,'Shortage (L)':t.target-t.disbursed,
+      'Approval In-Hand':bl.filter(e=>e.status==='Approval').length,
+      'Login In-Hand':bl.filter(e=>e.status==='Login').length,
+      'Disbursed Cases':bl.filter(e=>e.status==='Disbursed').length,
+      'Rejected':bl.filter(e=>e.status==='Rejected').length,
+      'Washout':bl.filter(e=>e.status==='Washout').length,
+      'Total':bl.length};
+  }));
+  XLSX.utils.book_append_sheet(wb,ws2,'BM Report '+month);
+
+  // Sheet 3: Users
+  const ws3=XLSX.utils.json_to_sheet(getUsers().map(u=>{
+    const mgr=getUserById(u.reportsTo);
+    return{EmpID:u.id,Name:u.name,Role:u.role,'Reports To':mgr?mgr.name:'',
+      Mobile:u.mobile,Email:u.email,Location:u.location||'',
+      Status:u.status,DOJ:u.doj,DOE:u.doe||''};
+  }));
+  XLSX.utils.book_append_sheet(wb,ws3,'Users');
+
+  // Sheet 4: Master Banks
+  const ws4=XLSX.utils.json_to_sheet(getMasterBanks().map(b=>({'Bank ID':b.id,'Bank Name':b.name,'Status':b.status,'Added By':b.addedBy,'Added Date':b.addedDate})));
+  XLSX.utils.book_append_sheet(wb,ws4,'Master Banks');
+
+  // Sheet 5: Master Dealers
+  const ws5=XLSX.utils.json_to_sheet(getMasterDealers().map(d=>({'Dealer ID':d.id,'Dealer Name':d.name,'Contact Person':d.contactPerson||'','Mobile':d.mobile||'','Location':d.location||'','Status':d.status,'Added By':d.addedBy,'Added Date':d.addedDate})));
+  XLSX.utils.book_append_sheet(wb,ws5,'Master Dealers');
+
+  // Sheet 6: Audit Log
+  const ws6=XLSX.utils.json_to_sheet(getAudit().map(e=>({Date:e.at,'Action By':e.by,Action:e.action,Details:e.details})));
+  XLSX.utils.book_append_sheet(wb,ws6,'Audit Log');
+
+  XLSX.writeFile(wb,'Haryana_Leads_'+month+'.xlsx');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function showT(id,msg){
+  const el=document.getElementById(id);
+  if(el){if(msg)el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+}
+function showPage(name,idx){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',i===idx));
+  if(name==='home') renderHome();
+  if(name==='dash') renderDash();
+  if(name==='rh') renderRhPanel();
+}
+</script>
+</body>
+</html>
